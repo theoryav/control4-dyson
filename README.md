@@ -10,7 +10,7 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 |---|---|---|---|---|
 | My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
 | Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button | 2026.12.30.1 | One per robot. Navigator tile, keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.1 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.2 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
 
 ## Features
 
@@ -69,7 +69,7 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 3. Set **Cloud Region**, **Email** and **Password**, then run **Send Verification Code**. Type the emailed code into **Verification Code**. Check **Account Status**, **Robots Found** and **Cloud Connections**.
 4. Add one **Dyson Robot Vacuum** driver per robot to a room and pick the robot in **Dyson Robot**.
 5. To show it in Navigator, make the driver Visible in the room's Navigator settings (for example under Comfort), then refresh Navigators.
-6. Optional: add **Dyson Vacuum Panel** to a room, pick the vacuum in **Dyson Robot Vacuum** (picked by itself when there is only one), make it Visible, and refresh Navigators.
+6. Optional: add **Dyson Vacuum Panel** to a room, pick the vacuum in its **Vacuum** property (Composer lists the Dyson Robot Vacuum drivers there), make it Visible, and refresh Navigators.
 
 ## Updates
 

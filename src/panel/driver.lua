@@ -4,12 +4,13 @@
 
   A Navigator web view (UI Button proxy) showing a Dyson Robot Vacuum's
   status with Start / Pause / Dock, cleaning modes and room selection.
-  Pick the vacuum with the "Dyson Robot Vacuum" property. The page talks to
+  Pick the vacuum in the "Vacuum" property (Composer lists every Dyson
+  Robot Vacuum driver there). The page talks to
   this driver through the UI Button JavaScript API; this driver relays to the
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 
 require("hub_reporter")
 require("theory_updater")
@@ -127,8 +128,7 @@ function ListVacuums()
   SetProp("Vacuums Found", #ids .. " (by file name " .. nFile .. ", from My Dyson Agent " .. nAgent .. ")"
     .. (S.agent and "" or " - My Dyson Agent not found"))
   if #names == 0 then
-    C4:UpdatePropertyList("Dyson Robot Vacuum", "(none found)", "(none found)")
-    SetProp("Status", "No Dyson Robot Vacuum found - see Vacuums Found, or enter Vacuum Device ID")
+    if not S.vacuum then SetProp("Status", "Pick the vacuum in the Vacuum property") end
     return
   end
   if not current and not S.vacuum and #names == 1 then
@@ -137,19 +137,12 @@ function ListVacuums()
     C4:PersistSetValue("Vacuum", S.vacuum)
     Hello()
   end
-  if not current and S.vacuum then
-    -- chosen earlier but not (yet) rediscovered: keep it
-    current = "Dyson Robot Vacuum (device " .. S.vacuum .. ")"
-    names[#names + 1] = current
-    S.vacuums[current] = S.vacuum
-  end
-  if not current then names[#names + 1] = "(choose a vacuum)"; current = "(choose a vacuum)" end
-  C4:UpdatePropertyList("Dyson Robot Vacuum", table.concat(names, ","), current)
+  if not S.vacuum then SetProp("Status", "Pick the vacuum in the Vacuum property") end
 end
 
 function Hello()
   if not S.vacuum then
-    SetProp("Status", "Choose a vacuum in the Dyson Robot Vacuum property")
+    SetProp("Status", "Pick the vacuum in the Vacuum property")
     return
   end
   C4:SendToDevice(S.vacuum, "PANEL_HELLO", { DEVICE = tostring(C4:GetDeviceID()) }, true)
@@ -268,8 +261,8 @@ end
 
 function OnPropertyChanged(strProperty)
   local v = Prop(strProperty)
-  if strProperty == "Dyson Robot Vacuum" then
-    local id = S.vacuums[v]
+  if strProperty == "Vacuum" then
+    local id = tonumber(v)
     if id and id ~= S.vacuum then
       if S.vacuum then C4:SendToDevice(S.vacuum, "PANEL_BYE", { DEVICE = tostring(C4:GetDeviceID()) }, true) end
       S.vacuum = id
@@ -300,7 +293,7 @@ end
 function OnDriverLateInit()
   SetDebug(Prop("Debug Mode") == "On")
   HubSetup()
-  local id = tonumber(C4:PersistGetValue("Vacuum"))
+  local id = tonumber(Prop("Vacuum")) or tonumber(C4:PersistGetValue("Vacuum"))
   if id then S.vacuum = id end
   SetProp("Status", "Waiting for the vacuum...")
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })

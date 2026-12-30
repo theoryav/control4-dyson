@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "Dyson Vacuum Panel: pick the vacuum from Composer's own device list (Vacuum property). Pick the vacuum again after updating.",
+      "files": {
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.2/dyson_vacuum_panel.c4z",
+          "sha256": "3435551cc2ff051bbf6a2cfddcc3e87c090ce30f73e58a770149e40f34b6ccd8"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.1",
       "status": "beta",
       "critical": false,

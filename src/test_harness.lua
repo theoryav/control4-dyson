@@ -156,6 +156,12 @@ advance(2000)
 check(vac.S.agent == 100, "vacuum found the agent")
 check((vac.Properties["Battery"] or ""):find("100") ~= nil, "vacuum shows battery from agent (" .. tostring(vac.Properties["Battery"]) .. ")")
 
+-- panel: vacuum picked from the Composer device selector
+panel.Properties["Vacuum"] = "200"; panel.OnPropertyChanged("Vacuum")
+advance(2000)
+check(panel.S.vacuum == 200, "panel follows the vacuum picked in the Vacuum property")
+check(vac.S.panels[300] ~= nil, "vacuum registered the panel")
+
 -- hub actions
 local function runAction(env, id, action)
   hubInbox = {}
