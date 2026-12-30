@@ -31,7 +31,7 @@ Only what was confirmed on real hardware is listed here.
 
 | Model | Type | Firmware | Driver version | Verified | Notes |
 |---|---|---|---|---|---|
-| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
+| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. Vacuum Panel 2026.12.30.3 finds the vacuum and receives its live state. Update through this repo confirmed (panel) | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
 
 Control4 OS tested: 4.2.1
 
@@ -46,7 +46,7 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 | Dyson 360 Heurist | Untested | Topic type `276` |
 | Dyson 360 Eye | Untested | Topic type `N223` |
 | Per-room cleaning mode | Untested | The mode is a saved per-room setting in Dyson's cloud. The agent changes it just before a room clean starts, so the MyDyson app shows the same mode afterwards. If that call fails, the clean still starts with the app's setting and Command Failed fires |
-| Vacuum Panel live updates on touchscreens | Untested | How Navigator delivers updates to a driver's web page is not documented. If the page stays on "Connecting…", tap its header four times to open its console |
+| Vacuum Panel page on touchscreens | Untested | The panel driver gets live state (confirmed); the page itself has not been checked on a touchscreen yet. If the page stays on "Connecting…", tap its header four times to open its console |
 | China region accounts | Untested | Cloud Region = China |
 
 ## Known limitations
