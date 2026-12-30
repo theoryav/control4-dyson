@@ -31,7 +31,7 @@ Only what was confirmed on real hardware is listed here.
 
 | Model | Type | Firmware | Driver version | Verified | Notes |
 |---|---|---|---|---|---|
-| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, saved map rooms read and room buttons created | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
+| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
 
 Control4 OS tested: 4.2.1
 
@@ -42,7 +42,7 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 | Model / feature | Status | Notes |
 |---|---|---|
 | Start, Pause, Resume, Return to Dock | Untested | Commands `START`, `PAUSE`, `RESUME`, `ABORT` |
-| Room cleaning and room buttons | Untested | Buttons are created from the saved map (confirmed); starting a room clean is not |
+| Room cleaning (room buttons, Clean Room commands) | Untested | Pressing a room button or sending a room command has not been confirmed to clean that room |
 | Dyson 360 Heurist | Untested | Topic type `276` |
 | Dyson 360 Eye | Untested | Topic type `N223` |
 | Per-room cleaning mode | Untested | The mode is a saved per-room setting in Dyson's cloud. The agent changes it just before a room clean starts, so the MyDyson app shows the same mode afterwards. If that call fails, the clean still starts with the app's setting and Command Failed fires |
