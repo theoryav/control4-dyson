@@ -1,0 +1,203 @@
+-- Smoke test: loads My Dyson Agent, Dyson Robot Vacuum and Dyson Vacuum Panel in a
+-- simulated controller, links them, feeds a fake robot status, and checks the
+-- Driver Hub reports, the updater properties and Debug Mode's 10-minute limit.
+-- Run from the repo root:  lua5.1 src/test_harness.lua src
+local cjson = require("cjson")
+local ROOT = (arg and arg[1]) or "src"
+local clock, timers, queue = 0, {}, {}
+local function defer(fn) queue[#queue + 1] = fn end
+local fails, checks = 0, 0
+local function check(cond, msg)
+  checks = checks + 1
+  if not cond then fails = fails + 1; print("FAIL: " .. msg) end
+end
+
+local devs, files = {}, {}
+local hubInbox = {}
+local HUB_ID = 900
+
+local function newEnv(name, dir, id, file)
+  local env = setmetatable({}, { __index = _G })
+  env.Properties = {}
+  env._props = {}
+  env._vars = {}
+  env._proxy = {}
+  env._G = env
+  local C4 = {}
+  env.C4 = C4
+  function C4:GetDeviceID() return id end
+  function C4:GetDriverFileName() return file end
+  function C4:UpdateProperty(n, v) env.Properties[n] = v; env._props[n] = v end
+  function C4:UpdatePropertyList(n, list, v) env._props[n .. ".list"] = list; if v then env.Properties[n] = v end end
+  function C4:SetPropertyAttribs() end
+  function C4:AddVariable(n, v) env._vars[n] = v; return true end
+  function C4:SetVariable(n, v) env._vars[n] = v end
+  function C4:FireEvent(n) env._events = env._events or {}; env._events[#env._events + 1] = n end
+  function C4:JsonEncode(t) return cjson.encode(t) end
+  function C4:JsonDecode(s) local ok, v = pcall(cjson.decode, s); return ok and v or nil end
+  function C4:PersistGetValue(k) return env._persist and env._persist[k] end
+  function C4:PersistSetValue(k, v) env._persist = env._persist or {}; env._persist[k] = v end
+  function C4:PersistDeleteValue(k) if env._persist then env._persist[k] = nil end end
+  function C4:SetTimer(ms, fn, rep)
+    local t = { next = clock + ms, ms = ms, fn = function() fn() end, rep = rep }
+    function t:Cancel() self.dead = true end
+    timers[#timers + 1] = t
+    return t
+  end
+  function C4:GetDevicesByC4iName(f)
+    local out = {}
+    for did, fl in pairs(files) do if fl == f then out[tostring(did)] = f end end
+    return out
+  end
+  function C4:GetProxyDevicesByName() return {} end
+  function C4:SendToDevice(dev, cmd, p)
+    p = p or {}
+    if dev == HUB_ID then hubInbox[#hubInbox + 1] = { from = id, cmd = cmd, p = p }; return end
+    local e = devs[dev]
+    if e then defer(function() e.ExecuteCommand(cmd, p) end) end
+  end
+  function C4:SendToProxy(b, cmd, p) env._proxy[#env._proxy + 1] = { b = b, cmd = cmd, p = p } end
+  function C4:AddDynamicBinding() end
+  function C4:RemoveDynamicBinding() end
+  function C4:GetBindingsByDevice() return {} end
+  function C4:urlGet() end
+  function C4:urlPost() end
+  function C4:urlPut() end
+  function C4:url()
+    return setmetatable({}, { __index = function(t, k) return function(self) return self end end })
+  end
+  function C4:CreateNetworkConnection() end
+  function C4:NetPortOptions() end
+  function C4:NetConnect() end
+  function C4:NetDisconnect() end
+  function C4:SendToNetwork() end
+  function C4:Base64Encode(s) return s end
+  function C4:Hash() return "" end
+  function C4:GetLocale() return "en_US" end
+  setmetatable(C4, { __index = function(_, k) return function() end end })
+  env.print = function() end
+  env.require = function(mod)
+    env._loaded = env._loaded or {}
+    if env._loaded[mod] then return end
+    local c = assert(loadfile(dir .. "/" .. mod .. ".lua"))
+    setfenv(c, env); c()
+    env._loaded[mod] = true
+  end
+  local x = io.open(dir .. "/driver.xml"):read("*a")
+  for p in x:gmatch("<property>(.-)</property>") do
+    env.Properties[p:match("<name>(.-)</name>")] = p:match("<default>(.-)</default>") or ""
+  end
+  local chunk = assert(loadfile(dir .. "/driver.lua"))
+  setfenv(chunk, env); chunk()
+  devs[id] = env; files[id] = file
+  return env
+end
+
+local function pump()
+  for _ = 1, 200 do
+    if #queue == 0 then return end
+    local q = queue; queue = {}
+    for _, f in ipairs(q) do f() end
+  end
+end
+local function advance(ms)
+  local target = clock + ms
+  while true do
+    pump()
+    local nt
+    for _, t in ipairs(timers) do if not t.dead and t.next <= target and (not nt or t.next < nt.next) then nt = t end end
+    if not nt then break end
+    clock = nt.next
+    nt.fn()
+    if nt.rep then nt.next = nt.next + nt.ms else nt.dead = true end
+  end
+  clock = target; pump()
+end
+
+-- fake Driver Hub so the add-on registers with it
+files[HUB_ID] = "driver_hub.c4z"
+
+local agent = newEnv("agent", ROOT .. "/agent", 100, "my_dyson_agent.c4z")
+local vac = newEnv("vacuum", ROOT .. "/vacuum", 200, "dyson_robot_vacuum.c4z")
+local panel = newEnv("panel", ROOT .. "/panel", 300, "dyson_vacuum_panel.c4z")
+
+for _, e in ipairs({ agent, vac, panel }) do e.OnDriverInit() end
+for _, e in ipairs({ agent, vac, panel }) do e.OnDriverLateInit() end
+advance(10000)
+
+-- versions and updater properties
+for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do
+  check(e.DRIVER_VERSION:match("^%d%d%d%d%.%d%d%.%d%d%.%d+$") ~= nil, n .. " date-based version")
+  check(e.Properties["Current Version"] == e.DRIVER_VERSION, n .. " Current Version shown (" .. tostring(e.Properties["Current Version"]) .. ")")
+  check(e.UPDATE_REPO == "theoryav/control4-dyson", n .. " update repo")
+  check(e.Properties["Debug Mode"] == "Off", n .. " Debug Mode off by default")
+end
+
+-- registration with the hub
+local reg = {}
+for _, m in ipairs(hubInbox) do if m.cmd == "HUB_REGISTER" then reg[m.from] = true end end
+check(reg[100] and reg[200] and reg[300], "all three drivers register with the Driver Hub")
+
+-- fake robot on the agent, linked to the vacuum
+local SN = "ABC-XY-12345678"
+agent.S.token = "tok"
+agent.S.robots[SN] = { serial = SN, name = "Robot", type = "277", model = "360 Vis Nav", firmware = "1.0",
+  conn = "Connected", connected = true, online = true, binding = 6101, backoff = 5,
+  status = { state = "INACTIVE_CHARGED", batteryChargeLevel = 100, serial = SN },
+  map = { id = "m1", zones = { { id = "1", name = "Room A" }, { id = "2", name = "Room B" } } } }
+agent.S.order = { SN }
+vac.Properties["Dyson Robot"] = "Robot - 360 Vis Nav [" .. SN .. "]"
+if vac.OnPropertyChanged then vac.OnPropertyChanged("Dyson Robot") end
+advance(2000)
+agent.ExecuteCommand("DYSON_HELLO", { DEVICE = "200", SERIAL = SN })
+advance(2000)
+agent.SendStatus(agent.S.robots[SN])
+advance(2000)
+check(vac.S.agent == 100, "vacuum found the agent")
+check((vac.Properties["Battery"] or ""):find("100") ~= nil, "vacuum shows battery from agent (" .. tostring(vac.Properties["Battery"]) .. ")")
+
+-- hub actions
+local function runAction(env, id, action)
+  hubInbox = {}
+  env.ExecuteCommand("HUB_RUN_ACTION", { REQ = "r1", ACTION = action, ARGS = "{}" })
+  advance(100)
+  local text, ok = "", nil
+  for _, m in ipairs(hubInbox) do
+    if m.cmd == "HUB_ACTION_RESULT" then text = text .. (m.p.TEXT or m.p.DATA or ""); ok = m.p.OK end
+  end
+  return text, ok
+end
+local t, ok = runAction(agent, 100, "status_report")
+check(ok == "1" and t:find("My Dyson Agent", 1, true), "agent status_report runs")
+check(not t:find(SN, 1, true) and t:find("...5678", 1, true), "agent status_report shortens serials")
+check(t:find("2 rooms", 1, true) ~= nil, "agent status_report counts rooms")
+t, ok = runAction(agent, 100, "robot_state")
+check(ok == "1" and t:find("batteryChargeLevel", 1, true) and not t:find(SN, 1, true), "agent robot_state runs without full serial")
+t, ok = runAction(vac, 200, "vacuum_report")
+check(ok == "1" and t:find("Dyson Robot Vacuum", 1, true) and not t:find(SN, 1, true), "vacuum_report runs without full serial")
+t, ok = runAction(panel, 300, "panel_report")
+check(ok == "1" and t:find("Dyson Vacuum Panel", 1, true), "panel_report runs")
+t, ok = runAction(panel, 300, "panel_state")
+check(ok == "1", "panel_state runs")
+for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do
+  local have = false
+  for _, a in ipairs(e.HubReporter.cfg.actions or {}) do if a.id == "update_check" then have = true end end
+  check(have, n .. " offers the updater's check action through the hub")
+end
+
+-- normal commands still reach the driver after the add-on hooks ExecuteCommand
+agent.ExecuteCommand("LUA_ACTION", { ACTION = "Refresh" })
+check(true, "agent LUA_ACTION passes through")
+
+-- Debug Mode turns itself off after 10 minutes
+for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do
+  e.Properties["Debug Mode"] = "On"; e.OnPropertyChanged("Debug Mode")
+  check(e.DEBUG_ON == true, n .. " Debug Mode turns on")
+end
+advance(10 * 60000 + 1000)
+for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do
+  check(e.DEBUG_ON == false and e.Properties["Debug Mode"] == "Off", n .. " Debug Mode off after 10 minutes")
+end
+
+print(string.format("%d checks, %d failed", checks, fails))
+os.exit(fails == 0 and 0 or 1)

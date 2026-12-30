@@ -1,0 +1,896 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. All rights reserved.</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Dyson Robot Vacuum</name>
+	<model>Dyson Robot Vacuum</model>
+	<created>10/26/2026 12:00</created>
+	<modified>12/30/2026 12:00</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
+	<combo>true</combo>
+	<proxies>
+		<proxy proxybindingid="5001" name="Dyson Robot Vacuum" primary="True" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
+	</proxies>
+	<capabilities>
+		<navigator_display_option proxybindingid="5001">
+			<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/docked_70.png</Icon>
+			<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/docked_90.png</Icon>
+			<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/docked_300.png</Icon>
+			<display_icons>
+				<state id="default">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/docked_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/docked_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/docked_300.png</Icon>
+				</state>
+				<state id="docked">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/docked_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/docked_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/docked_300.png</Icon>
+				</state>
+				<state id="cleaning">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/cleaning_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/cleaning_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/cleaning_300.png</Icon>
+				</state>
+				<state id="paused">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/paused_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/paused_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/paused_300.png</Icon>
+				</state>
+				<state id="idle">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/idle_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/idle_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/idle_300.png</Icon>
+				</state>
+				<state id="fault">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/fault_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/fault_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/fault_300.png</Icon>
+				</state>
+				<state id="offline">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/offline_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/offline_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/offline_300.png</Icon>
+				</state>
+			</display_icons>
+		</navigator_display_option>
+	</capabilities>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Cleaning Started</name>
+			<description>A clean started</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Cleaning Paused</name>
+			<description>The clean was paused</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Cleaning Resumed</name>
+			<description>A paused clean resumed</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Cleaning Finished</name>
+			<description>The clean finished</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Cleaning Stopped</name>
+			<description>The clean was stopped or abandoned before finishing</description>
+		</event>
+		<event>
+			<id>6</id>
+			<name>Needs Charge</name>
+			<description>Returning to the dock to recharge mid-clean</description>
+		</event>
+		<event>
+			<id>7</id>
+			<name>Docked</name>
+			<description>Arrived on the dock</description>
+		</event>
+		<event>
+			<id>8</id>
+			<name>Fault</name>
+			<description>The robot reported a fault</description>
+		</event>
+		<event>
+			<id>9</id>
+			<name>Fault Cleared</name>
+			<description>All faults cleared</description>
+		</event>
+		<event>
+			<id>10</id>
+			<name>Battery Low</name>
+			<description>Battery at or below the Low Battery Level</description>
+		</event>
+		<event>
+			<id>11</id>
+			<name>Went Offline</name>
+			<description>The robot went offline</description>
+		</event>
+		<event>
+			<id>12</id>
+			<name>Came Online</name>
+			<description>The robot came online</description>
+		</event>
+		<event>
+			<id>13</id>
+			<name>Command Failed</name>
+			<description>A command could not be sent (see Last Error)</description>
+		</event>
+	</events>
+	<connections>
+		<connection>
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>UIBUTTON</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>UIBUTTON</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>300</id>
+			<facing>6</facing>
+			<connectionname>Clean / Pause Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>301</id>
+			<facing>6</facing>
+			<connectionname>Return to Dock Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>302</id>
+			<facing>6</facing>
+			<connectionname>Clean / Dock Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>399</id>
+			<facing>6</facing>
+			<connectionname>Clean All Rooms Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<commands>
+		<command>
+			<name>Start Cleaning</name>
+			<description>Start cleaning on NAME</description>
+		</command>
+		<command>
+			<name>Pause</name>
+			<description>Pause NAME</description>
+		</command>
+		<command>
+			<name>Resume</name>
+			<description>Resume NAME</description>
+		</command>
+		<command>
+			<name>Return to Dock</name>
+			<description>Send NAME back to its dock</description>
+		</command>
+		<command>
+			<name>Clean / Pause Toggle</name>
+			<description>Start, pause or resume NAME</description>
+		</command>
+		<command>
+			<name>Clean / Dock Toggle</name>
+			<description>Start NAME, or send it to the dock if a clean is in progress</description>
+		</command>
+		<command>
+			<name>Clean Room</name>
+			<description>Clean PARAM1 with NAME (mode PARAM2)</description>
+			<params>
+				<param>
+					<name>Room</name>
+					<type>DYNAMIC_LIST</type>
+				</param>
+				<param>
+					<name>Mode</name>
+					<type>LIST</type>
+					<items>
+						<item>Room setting</item>
+						<item>App setting</item>
+						<item>Auto</item>
+						<item>Quick</item>
+						<item>Quiet</item>
+						<item>Boost</item>
+					</items>
+				</param>
+			</params>
+		</command>
+		<command>
+			<name>Clean Rooms</name>
+			<description>Clean rooms PARAM1 with NAME (mode PARAM2)</description>
+			<params>
+				<param>
+					<name>Room Names</name>
+					<type>STRING</type>
+				</param>
+				<param>
+					<name>Mode</name>
+					<type>LIST</type>
+					<items>
+						<item>Room setting</item>
+						<item>App setting</item>
+						<item>Auto</item>
+						<item>Quick</item>
+						<item>Quiet</item>
+						<item>Boost</item>
+					</items>
+				</param>
+			</params>
+		</command>
+		<command>
+			<name>Clean All Rooms</name>
+			<description>Clean everywhere with NAME (mode PARAM1)</description>
+			<params>
+				<param>
+					<name>Mode</name>
+					<type>LIST</type>
+					<items>
+						<item>Default setting</item>
+						<item>Each room's mode</item>
+						<item>Auto</item>
+						<item>Quick</item>
+						<item>Quiet</item>
+						<item>Boost</item>
+						<item>High</item>
+						<item>Max</item>
+					</items>
+				</param>
+			</params>
+		</command>
+		<command>
+			<name>Set Power Mode</name>
+			<description>Set NAME power mode to PARAM1</description>
+			<params>
+				<param>
+					<name>Mode</name>
+					<type>LIST</type>
+					<items>
+						<item>Auto</item>
+						<item>Quick</item>
+						<item>Quiet</item>
+						<item>Boost</item>
+						<item>High</item>
+						<item>Max</item>
+					</items>
+				</param>
+			</params>
+		</command>
+		<command>
+			<name>Refresh Status</name>
+			<description>Ask NAME for its current state</description>
+		</command>
+	</commands>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Start Cleaning</name>
+				<command>Start</command>
+			</action>
+			<action>
+				<name>Pause</name>
+				<command>Pause</command>
+			</action>
+			<action>
+				<name>Resume</name>
+				<command>Resume</command>
+			</action>
+			<action>
+				<name>Return to Dock</name>
+				<command>Dock</command>
+			</action>
+			<action>
+				<name>Clean Selected Room</name>
+				<command>CleanRoom</command>
+			</action>
+			<action>
+				<name>Clean All Rooms</name>
+				<command>CleanAll</command>
+			</action>
+			<action>
+				<name>Remove Unused Room Buttons</name>
+				<command>RemoveRooms</command>
+			</action>
+			<action>
+				<name>Refresh Status</name>
+				<command>Refresh</command>
+			</action>
+					<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<properties>
+			<property>
+				<name>Header Robot</name>
+				<type>LABEL</type>
+				<default>Robot</default>
+			</property>
+			<property>
+				<name>Dyson Robot</name>
+				<type>DYNAMIC_LIST</type>
+				<default></default>
+			</property>
+			<property>
+				<name>Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Robot Name</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Model</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Serial Number</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Firmware</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Bridge</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Cloud Connection</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header State</name>
+				<type>LABEL</type>
+				<default>Current State</default>
+			</property>
+			<property>
+				<name>State</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Battery</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Cleaning Power</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Faults</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Settings</name>
+				<type>LABEL</type>
+				<default>Settings</default>
+			</property>
+			<property>
+				<name>Default Power Mode</name>
+				<type>DYNAMIC_LIST</type>
+				<default></default>
+			</property>
+			<property>
+				<name>Navigator Tap Action</name>
+				<type>LIST</type>
+				<items>
+					<item>Clean / Pause</item>
+					<item>Clean / Dock</item>
+					<item>None</item>
+				</items>
+				<default>Clean / Pause</default>
+			</property>
+			<property>
+				<name>Low Battery Level</name>
+				<type>RANGED_INTEGER</type>
+				<default>20</default>
+				<minimum>5</minimum>
+				<maximum>50</maximum>
+			</property>
+			<property>
+				<name>Header Rooms</name>
+				<type>LABEL</type>
+				<default>Rooms (360 Vis Nav)</default>
+			</property>
+			<property>
+				<name>Rooms on Map</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room To Clean</name>
+				<type>DYNAMIC_LIST</type>
+				<default></default>
+			</property>
+			<property>
+				<name>Clean All Rooms Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Robot default</item>
+					<item>Each room's mode</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+					<item>High</item>
+					<item>Max</item>
+				</items>
+				<default>Robot default</default>
+			</property>
+			<property>
+				<name>Room 1</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 1 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 2</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 2 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 3</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 3 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 4</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 4 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 5</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 5 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 6</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 6 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 7</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 7 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 8</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 8 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 9</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 9 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 10</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 10 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 11</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 11 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 12</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 12 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 13</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 13 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 14</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 14 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 15</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 15 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Room 16</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Room 16 Cleaning Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>App setting</item>
+					<item>Auto</item>
+					<item>Quick</item>
+					<item>Quiet</item>
+					<item>Boost</item>
+				</items>
+				<default>App setting</default>
+			</property>
+			<property>
+				<name>Header Keypad</name>
+				<type>LABEL</type>
+				<default>Keypad Buttons</default>
+			</property>
+			<property>
+				<name>LED On Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>0,0,255</default>
+			</property>
+			<property>
+				<name>LED Off Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>0,0,0</default>
+			</property>
+			<property>
+				<name>Flash LED On Fault</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Last Commands Received</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Error</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>

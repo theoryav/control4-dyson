@@ -1,0 +1,124 @@
+# Control4 drivers for Dyson robot vacuums
+
+These drivers connect Dyson robot vacuums to a Control4 system through the MyDyson cloud, using the same account as the MyDyson app. Each robot gets a Navigator tile, keypad buttons with LEDs, programming events and commands, and on the 360 Vis Nav a "Clean <room>" button for every room on its saved map. An optional panel driver adds a touchscreen page with status and controls.
+
+> These drivers are unofficial. They are not made, endorsed or supported by Dyson or by Snap One / Control4. Dyson and the product names are trademarks of their owners. Dyson does not publish an API, and these drivers can stop working if Dyson changes its cloud or the robot firmware.
+
+## Drivers in this repo
+
+| Driver | File | Type | Version | What it does |
+|---|---|---|---|---|
+| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
+| Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button | 2026.12.30.1 | One per robot. Navigator tile, keypad links, room buttons, events, variables and programming commands |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.1 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
+
+## Features
+
+- **Navigator tile:** state icon (docked, cleaning, paused, idle, fault, offline) and battery. A tap can be set to Clean/Pause, Clean/Dock or nothing.
+- **Keypad links:** Clean/Pause (LED on while cleaning), Return to Dock (LED on when docked), Clean/Dock, Clean All Rooms (399), and one "Clean <room>" link per room (400 and up). LEDs flash on a fault.
+- **Rooms (360 Vis Nav):** rooms come from the robot's most recently used saved map. Each room has a cleaning mode setting (App setting, Auto, Quick, Quiet, Boost). Pressing a room button again while that room is queued or cleaning sends the robot home.
+- **Commands:** Start, Pause, Resume, Return to Dock, both toggles, Clean Room, Clean Rooms (list of names), Clean All Rooms (with a mode), Set Power Mode.
+- **Power modes:** Auto / Quick / Quiet / Boost on the 360 Vis Nav, Quiet / High / Max on the 360 Heurist, Quiet / Max on the 360 Eye.
+- **Events:** Cleaning Started, Paused, Resumed, Finished, Stopped; Needs Charge; Docked; Fault and Fault Cleared; Battery Low; Went Offline and Came Online; Command Failed.
+- **Variables:** STATE, STATE_TEXT, BATTERY_LEVEL, IS_CLEANING, IS_PAUSED, IS_DOCKED, IS_ONLINE, HAS_FAULT, POWER_MODE.
+- **Live updates:** status is pushed from Dyson's cloud (MQTT over a secure WebSocket). There is no polling.
+- **Debug Mode:** off by default, and turns itself off after 10 minutes.
+- **Updates from this repo**, and reports to the THEORY Driver Hub when it is installed (see below).
+
+## Tested equipment
+
+Only what was confirmed on real hardware is listed here.
+
+| Model | Type | Firmware | Driver version | Verified | Notes |
+|---|---|---|---|---|---|
+| _None confirmed yet_ | | | | | |
+
+Control4 OS tested: _to be added_
+
+## Untested or partly tested
+
+These follow the same cloud protocol but have not been confirmed on a robot yet. Reports are welcome.
+
+| Model / feature | Status | Notes |
+|---|---|---|
+| Dyson 360 Vis Nav | Untested | Topic type `277`. Rooms and per-room modes only on this model |
+| Dyson 360 Heurist | Untested | Topic type `276` |
+| Dyson 360 Eye | Untested | Topic type `N223` |
+| Per-room cleaning mode | Untested | The mode is a saved per-room setting in Dyson's cloud. The agent changes it just before a room clean starts, so the MyDyson app shows the same mode afterwards. If that call fails, the clean still starts with the app's setting and Command Failed fires |
+| Vacuum Panel live updates on touchscreens | Untested | How Navigator delivers updates to a driver's web page is not documented. If the page stays on "Connecting…", tap its header four times to open its console |
+| China region accounts | Untested | Cloud Region = China |
+
+## Known limitations
+
+- Newer Dyson robots (Spot+Scrub Ai, Nurovi) use a different message format and are not supported.
+- Maps, camera images and cleaning history stay in the MyDyson app.
+- Up to 8 robots per agent and 16 rooms per robot.
+- Dyson's cloud is undocumented and can change without notice.
+
+## Requirements
+
+- Control4 OS 3.3.0 or later
+- A MyDyson account with email and password sign-in, with the robot already set up in the MyDyson app
+- Internet access from the controller (HTTPS and secure WebSocket on port 443, including `*.iot.*.amazonaws.com`)
+
+## Installation
+
+1. Download the `.c4z` files from the newest folder in [`c4z/`](c4z/).
+2. In Composer Pro, add **My Dyson Agent** under Agents.
+3. Set **Cloud Region**, **Email** and **Password**, then run **Send Verification Code**. Type the emailed code into **Verification Code**. Check **Account Status**, **Robots Found** and **Cloud Connections**.
+4. Add one **Dyson Robot Vacuum** driver per robot to a room and pick the robot in **Dyson Robot**.
+5. To show it in Navigator, make the driver Visible in the room's Navigator settings (for example under Comfort), then refresh Navigators.
+6. Optional: add **Dyson Vacuum Panel** to a room, pick the vacuum in **Dyson Robot Vacuum** (picked by itself when there is only one), make it Visible, and refresh Navigators.
+
+## Updates
+
+All three drivers check this repo's `releases.json`. **Current Version** shows what is installed and **Server Version** the newest stable release. **Available Versions** lists every newer release, beta included; pick one and run **Install Selected Version**, or run **Update to Latest Stable**. **Automatic Updates** is off by default. When on, it installs stable releases once they have been stable for **Stable Days**, between 2 and 5 AM. Downloads are checked against their SHA-256 first.
+
+Versions are dates: `YYYY.MM.DD.N` (build date and build number that day). Release status (beta, stable and so on) is kept separately in `releases.json`.
+
+## Driver Hub
+
+If the THEORY Driver Hub agent ([control4-driver-hub](https://github.com/theoryav/control4-driver-hub)) is installed, the drivers report to it while its server is on: log lines, state, and read-only reports (agent: **Status Report**, **Robot State**; vacuum: **Vacuum Report**; panel: **Panel Report**, **Panel State**). Passwords and tokens are never included, and serial numbers are shortened to their last four characters.
+
+## Adding a new robot or feature
+
+- **Agent** (`src/agent/driver.lua`): sign-in (`StartSignIn`, `VerifyCode`), robot list (`LoadDevices`), rooms (`LoadZones`), the cloud connection (`Connect`, WebSocket and MQTT functions), and commands (`RobotCommand`, `CleanRooms`). Supported robot types are in `MODELS`. `SendStatus` turns a robot's status into the message sent to its vacuum driver.
+- **Vacuum driver** (`src/vacuum/driver.lua`): states in `StateText` and `Flags`, power modes in `POWER_LISTS` and `POWER_TEXT`, room buttons from `ROOM_BINDING_BASE`.
+- **Panel** (`src/panel/www/index.html` and `driver.lua`): the page and its relay to the vacuum driver.
+
+To report a model or a problem:
+
+1. Install the drivers and turn on Debug Mode on the agent.
+2. Run **Robot State** through the Driver Hub, or send the Lua output. It shows the robot's last status fields with the serial shortened.
+3. Open an issue with the robot model, what works, what doesn't, and that report.
+4. Or add the model to `MODELS` (and its power modes), run the tests, and open a pull request.
+
+## Reporting problems
+
+Open an issue with: driver versions, Control4 OS version, robot model, what you expected, what happened, and the Lua output with Debug Mode on (or the Driver Hub reports). Remove anything personal, such as email addresses and serial numbers, before posting.
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `c4z/<version>/` | Built drivers for each release |
+| `releases.json` | Release list read by the updater (status, stable date, file URLs, SHA-256) |
+| `src/agent/`, `src/vacuum/`, `src/panel/` | Driver source, with the `hub_reporter.lua` and `theory_updater.lua` add-ons |
+| `src/test_harness.lua` | Simulated controller that loads all three drivers (Lua 5.1 + lua-cjson) |
+| `tools/releases.py` | Adds releases to `releases.json` and changes their status |
+
+## Building from source
+
+```
+cd src/agent  && zip -X -r ../../my_dyson_agent.c4z .
+cd ../vacuum  && zip -X -r ../../dyson_robot_vacuum.c4z .
+cd ../panel   && zip -X -r ../../dyson_vacuum_panel.c4z .
+```
+
+Set `DRIVER_VERSION` in driver.lua and `<version>` in driver.xml (`YYYYMMDDNN`) for every build.
+
+Tests: `lua5.1 src/test_harness.lua src`
+
+## Licence
+
+Copyright 2026 THEORY. All code in this repo was written for THEORY.

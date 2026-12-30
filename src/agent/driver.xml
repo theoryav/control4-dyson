@@ -1,0 +1,191 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. All rights reserved.</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>My Dyson Agent</name>
+	<model>My Dyson Agent</model>
+	<created>10/26/2026 12:00</created>
+	<modified>12/30/2026 12:00</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
+	<agent>true</agent>
+	<combo>true</combo>
+	<proxies>
+		<proxy image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">my_dyson_agent</proxy>
+	</proxies>
+	<capabilities/>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Authorization Required</name>
+			<description>The MyDyson sign-in expired and needs a new verification code</description>
+		</event>
+	</events>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Send Verification Code</name>
+				<command>SendCode</command>
+			</action>
+			<action>
+				<name>Refresh Devices</name>
+				<command>Refresh</command>
+			</action>
+			<action>
+				<name>Reconnect Robots</name>
+				<command>Reconnect</command>
+			</action>
+			<action>
+				<name>Sign Out</name>
+				<command>SignOut</command>
+			</action>
+					<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<properties>
+			<property>
+				<name>Header Account</name>
+				<type>LABEL</type>
+				<default>MyDyson Account</default>
+			</property>
+			<property>
+				<name>Cloud Region</name>
+				<type>LIST</type>
+				<items>
+					<item>Global</item>
+					<item>China</item>
+				</items>
+				<default>Global</default>
+			</property>
+			<property>
+				<name>Email</name>
+				<type>STRING</type>
+				<default></default>
+			</property>
+			<property>
+				<name>Password</name>
+				<type>STRING</type>
+				<default></default>
+				<password>true</password>
+			</property>
+			<property>
+				<name>Verification Code</name>
+				<type>STRING</type>
+				<default></default>
+			</property>
+			<property>
+				<name>Account Status</name>
+				<type>STRING</type>
+				<default>Not signed in</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Robots</name>
+				<type>LABEL</type>
+				<default>Robots</default>
+			</property>
+			<property>
+				<name>Robots Found</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Cloud Connections</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Linked Vacuums</name>
+				<type>STRING</type>
+				<default>None</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Last Error</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>

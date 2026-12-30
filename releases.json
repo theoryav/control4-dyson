@@ -1,0 +1,30 @@
+{
+  "family": "dyson",
+  "releases": [
+    {
+      "version": "2026.12.30.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "First public release: date-based versions, GitHub updates and Driver Hub reports. Room buttons and per-room cleaning modes (360 Vis Nav), optional touchscreen panel.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.1/my_dyson_agent.c4z",
+          "sha256": "f8a9c778c675d5ac4a9aa8cdfd5bff41db09c682f191e774df9c8c87ac30ce90"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.1/dyson_robot_vacuum.c4z",
+          "sha256": "7ae2cdc36b8777614069713e268cc000186c3a0c79d7e0123e7d7750483142ab"
+        },
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.1/dyson_vacuum_panel.c4z",
+          "sha256": "f64e36f0e78471888443c9c41b2334c9aeae8b5b43a8ae705becafad820a36ce"
+        }
+      }
+    }
+  ]
+}

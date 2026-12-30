@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>My Dyson Agent</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<h1>My Dyson Agent</h1>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.1</p>
+<p>Signs in to your MyDyson account and keeps a cloud connection to each Dyson robot vacuum on it. Add one <b>Dyson Robot Vacuum</b> driver per robot; they find this agent automatically.</p>
+<p>Supported robots: Dyson 360 Eye, 360 Heurist and 360 Vis Nav. Newer models (Spot+Scrub Ai, Nurovi) use a different message format and are not supported yet. Dyson's API is unofficial and a firmware or cloud change can break it.</p>
+
+<h2>Setup</h2>
+<ol>
+<li>Add the agent: Composer Pro &rarr; Agents &rarr; Add &rarr; My Dyson Agent.</li>
+<li>Set <b>Cloud Region</b> (Global, or China for mainland China accounts), <b>Email</b> and <b>Password</b> for the MyDyson account.</li>
+<li>Run the action <b>Send Verification Code</b>. Dyson emails a one-time code.</li>
+<li>Type the code into <b>Verification Code</b>. Account Status changes to <i>Signed in</i>, Robots Found lists your robots and Cloud Connections shows <i>Connected</i> for each.</li>
+<li>Add a Dyson Robot Vacuum driver to a room for each robot.</li>
+</ol>
+<p>The sign-in token is kept across reboots. If Dyson expires it, Account Status shows <i>Re-authorization required</i> and the <b>Authorization Required</b> event fires; repeat steps 3-4.</p>
+
+<h2>Properties</h2>
+<table><tr><th>Property</th><th>Description</th></tr>
+<tr><td colspan="2"><b>MyDyson Account</b></td></tr>
+<tr><td>Cloud Region</td><td>Global (appapi.cp.dyson.com) or China (appapi.cp.dyson.cn). Changing it signs out.</td></tr>
+<tr><td>Email</td><td>MyDyson account email. Changing it signs out.</td></tr>
+<tr><td>Password</td><td>MyDyson account password (hidden).</td></tr>
+<tr><td>Verification Code</td><td>Enter the emailed code here; it is used once and then cleared.</td></tr>
+<tr><td>Account Status</td><td>Read-only sign-in status.</td></tr>
+<tr><td colspan="2"><b>Robots</b></td></tr>
+<tr><td>Robots Found</td><td>Supported robots on the account.</td></tr>
+<tr><td>Cloud Connections</td><td>Connection state per robot, and whether the robot itself is online.</td></tr>
+<tr><td>Linked Vacuums</td><td>Robot Vacuum drivers that have registered with the agent.</td></tr>
+<tr><td colspan="2"><b>Diagnostics</b></td></tr>
+<tr><td>Debug Mode</td><td>Off by default (debug output slows the controller). When turned On it switches itself back Off after 10 minutes, including after a controller restart.</td></tr>
+<tr><td>Last Error</td><td>Most recent error with time.</td></tr>
+<tr><td colspan="2"><b>Updates</b></td></tr><tr><td>Current Version</td><td>Version installed.</td></tr><tr><td>Server Version</td><td>Newest stable version on GitHub (theoryav/control4-dyson).</td></tr><tr><td>Available Versions</td><td>Every newer version, with its status (beta, stable...). Pick one and run Install Selected Version.</td></tr><tr><td>Automatic Updates</td><td>Off by default. When On, installs a stable release after it has been stable for Stable Days (critical releases at once), between 2 and 5 AM.</td></tr><tr><td>Stable Days</td><td>Days a release must be stable before it installs automatically (default 7).</td></tr><tr><td>Update Status</td><td>Result of the last check or install.</td></tr></table>
+
+<h2>Actions</h2>
+<table><tr><th>Action</th><th>Description</th></tr>
+<tr><td>Send Verification Code</td><td>Starts sign-in and asks Dyson to email a code.</td></tr><tr><td>Check for Updates</td><td>Reads the release list from GitHub now.</td></tr><tr><td>Install Selected Version</td><td>Installs the version picked in Available Versions.</td></tr><tr><td>Update to Latest Stable</td><td>Installs the newest stable version.</td></tr>
+<tr><td>Refresh Devices</td><td>Re-reads the robot list and Vis Nav maps.</td></tr>
+<tr><td>Reconnect Robots</td><td>Drops and re-opens every cloud connection.</td></tr>
+<tr><td>Sign Out</td><td>Forgets the token and disconnects.</td></tr></table>
+
+<h2>Programming</h2>
+<p>Event: <b>Authorization Required</b>. Variable: <b>SIGNED_IN</b> (BOOL).</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+<li><b>Code not accepted</b>: check the password, then run Send Verification Code again. After several attempts Dyson may answer &ldquo;too many requests&rdquo;; wait, or use the most recent code.</li>
+<li><b>Cloud rejected connection (HTTP 4xx)</b> or <b>Connection timed out</b>: turn Debug Mode on, run Reconnect Robots and send the Lua output. The controller needs outbound HTTPS (port 443) to *.iot.*.amazonaws.com.</li>
+<li><b>Connected, robot offline</b>: the cloud link works but the robot is off, out of Wi-Fi range or asleep. It reports in when it wakes.</li>
+</ul>
+
+<h2>Technical reference</h2>
+<ul>
+<li>Sign-in: <code>/v3/userregistration/email/userstatus</code>, <code>/email/auth</code> (challengeId), <code>/email/verify</code> (token). Devices: <code>/v3/manifest</code>. Vis Nav rooms: <code>/v1/app/{serial}/persistent-map-metadata</code> (most recently visited map, including each room's saved cleaning mode). Room modes are changed with <code>PUT /v1/app/{serial}/persistent-maps/{mapId}/zones/{zoneId}/behaviour</code> before a room clean starts.</li>
+<li>Per robot: <code>POST /v2/authorize/iot-credentials</code>, then MQTT 3.1.1 over WebSocket (<code>wss://{Endpoint}/mqtt</code>, Control4 SSL network connection on bindings 6101-6108) with the AWS IoT custom-authorizer headers. Fresh credentials are requested on every reconnect; back-off 5 s doubling to 5 min.</li>
+<li>Topics: <code>{type}/{serial}/status</code> (subscribed) and <code>{type}/{serial}/command</code>. Types: N223 360 Eye, 276 360 Heurist, 277 360 Vis Nav.</li>
+<li>Commands: START, PAUSE, RESUME, ABORT, STATE-SET, REQUEST-CURRENT-STATE (with <code>mode-reason: RAPP</code>).</li>
+
+</ul>
+
+<h2>Driver Hub</h2><p>If the Driver Hub agent is installed, this driver registers with it and sends its log lines and reports while the hub's server is on, so an AI assistant can read them. Read-only report actions: Status Report, Robot State. Serial numbers are shortened and no passwords or tokens are sent. Without a hub nothing is sent.</p>
+<h2>Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr><tr><td>2026.12.30.1 (driver.xml version 2026123001)</td><td>Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.</td></tr><tr><td>1.2.2 (driver.xml version 6)</td><td>Navigator tile icons listed in driver.xml; Composer device icons. Use Update Driver.</td></tr><tr><td>1.2.1 (driver.xml version 5)</td><td>Debug Mode turns itself Off after 10 minutes. Use Update Driver.</td></tr><tr><td>1.2.0 (driver.xml version 4)</td><td>Answers the Dyson Vacuum Panel's request for the list of vacuum drivers. Use Update Driver.</td></tr><tr><td>1.1.0 (driver.xml version 3)</td><td>Room cleaning with per-room cleaning modes; reports which rooms are being cleaned. Use Update Driver.</td></tr><tr><td>1.0.1 (driver.xml version 2)</td><td>Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).</td></tr><tr><td>1.0.0 (driver.xml version 1)</td><td>First release.</td></tr></table>
+</body></html>
