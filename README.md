@@ -10,7 +10,7 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 |---|---|---|---|---|
 | My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
 | Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button | 2026.12.30.1 | One per robot. Navigator tile, keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.2 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.3 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
 
 ## Features
 

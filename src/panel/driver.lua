@@ -10,7 +10,7 @@
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2026.12.30.2"
+DRIVER_VERSION = "2026.12.30.3"
 
 require("hub_reporter")
 require("theory_updater")
@@ -292,8 +292,13 @@ end
 
 function OnDriverLateInit()
   SetDebug(Prop("Debug Mode") == "On")
-  HubSetup()
-  local id = tonumber(Prop("Vacuum")) or tonumber(C4:PersistGetValue("Vacuum"))
+  -- the add-ons must never stop the panel from starting
+  local ok, err = pcall(HubSetup)
+  if not ok then print("[Dyson Panel] Add-on setup failed: " .. tostring(err)) end
+  -- PersistGetValue returns no value at all for a key never stored (new driver),
+  -- so read it into a local before tonumber()
+  local saved = C4:PersistGetValue("Vacuum")
+  local id = tonumber(Prop("Vacuum")) or tonumber(saved or "")
   if id then S.vacuum = id end
   SetProp("Status", "Waiting for the vacuum...")
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })

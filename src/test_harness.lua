@@ -35,7 +35,8 @@ local function newEnv(name, dir, id, file)
   function C4:FireEvent(n) env._events = env._events or {}; env._events[#env._events + 1] = n end
   function C4:JsonEncode(t) return cjson.encode(t) end
   function C4:JsonDecode(s) local ok, v = pcall(cjson.decode, s); return ok and v or nil end
-  function C4:PersistGetValue(k) return env._persist and env._persist[k] end
+  -- like a controller, a key that was never stored returns no value at all (not nil)
+  function C4:PersistGetValue(k) if env._persist and env._persist[k] ~= nil then return env._persist[k] end end
   function C4:PersistSetValue(k, v) env._persist = env._persist or {}; env._persist[k] = v end
   function C4:PersistDeleteValue(k) if env._persist then env._persist[k] = nil end end
   function C4:SetTimer(ms, fn, rep)
@@ -124,6 +125,11 @@ local panel = newEnv("panel", ROOT .. "/panel", 300, "dyson_vacuum_panel.c4z")
 for _, e in ipairs({ agent, vac, panel }) do e.OnDriverInit() end
 for _, e in ipairs({ agent, vac, panel }) do e.OnDriverLateInit() end
 advance(10000)
+
+-- a newly added panel starts fully (nothing stored yet) and finds the only vacuum
+check((panel.Properties["Status"] or "") ~= "", "new panel sets its Status (" .. tostring(panel.Properties["Status"]) .. ")")
+check((panel.Properties["Vacuums Found"] or ""):match("^1 ") ~= nil, "new panel finds the vacuum (" .. tostring(panel.Properties["Vacuums Found"]) .. ")")
+check(panel.S.vacuum == 200, "new panel picks the only vacuum by itself")
 
 -- versions and updater properties
 for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do

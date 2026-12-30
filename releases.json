@@ -2,12 +2,27 @@
   "family": "dyson",
   "releases": [
     {
-      "version": "2026.12.30.2",
+      "version": "2026.12.30.3",
       "status": "beta",
       "critical": false,
       "published": "2026-12-30",
       "stable_since": null,
-      "notes": "Dyson Vacuum Panel: pick the vacuum from Composer's own device list (Vacuum property). Pick the vacuum again after updating.",
+      "notes": "Dyson Vacuum Panel: fixes a newly added panel stopping during startup (blank Status and Vacuums Found). The vacuum is now picked from Composer's device list (Vacuum property).",
+      "files": {
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.3/dyson_vacuum_panel.c4z",
+          "sha256": "8b00f77182f3968a40ea4fafe62d8bfa7d0fb25248f4e4fea060cfc35ad833e9"
+        }
+      }
+    },
+    {
+      "version": "2026.12.30.2",
+      "status": "withdrawn",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "Withdrawn: a newly added panel could stop during startup. Use 2026.12.30.3.",
       "files": {
         "dyson_vacuum_panel.c4z": {
           "version": "2026.12.30.2",
