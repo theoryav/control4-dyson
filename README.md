@@ -33,7 +33,7 @@ Only what was confirmed on real hardware is listed here.
 |---|---|---|---|---|---|
 | Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. On Dyson Vac Setup 2026.12.30.12: the My Dyson page tile shows live state in the Control4 app for Android and is listed under Comfort in its room by itself. Updates through this repo confirmed | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
 
-Control4 OS tested: 4.2.1
+Control4 OS tested: 4.3.0
 
 ## Untested or partly tested
 
