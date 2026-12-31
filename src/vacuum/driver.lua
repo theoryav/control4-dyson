@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.12"
+DRIVER_VERSION = "2026.12.30.13"
 
 require("hub_reporter")
 require("theory_updater")
@@ -624,6 +624,7 @@ function PanelJson()
     '"modes":[' .. table.concat(modes, ",") .. "]",
     '"rooms":[' .. table.concat(rooms, ",") .. "]",
     '"error":' .. JsonStr(err),
+    '"cmd":{"n":' .. tostring(S.cmd and S.cmd.n or 0) .. ',"status":' .. JsonStr(S.cmd and S.cmd.status or "") .. ',"text":' .. JsonStr(S.cmd and S.cmd.text or "") .. "}",
     '"time":' .. os.time(),
   }, ",") .. "}"
 end
@@ -674,7 +675,14 @@ function PageCommand(tParams)
   pcall(HubReporter.Log, "info", "Page command " .. action)
   if action == "GET_STATE" or action == "" then PublishPage(); return end
   LogCommand("Panel " .. action, tParams)
+  S.cmd = { n = (S.cmd and S.cmd.n or 0) + 1, status = "sending", text = "Sending to the robot" }
+  local errBefore = shown["Last Error"]
   PanelCommand({ ACTION = action, MODE = tostring(PGet(tParams, "MODE") or ""), ROOMS = tostring(PGet(tParams, "ROOMS") or "") })
+  -- a problem found here (no agent, no robot chosen, no room) is reported straight away
+  if shown["Last Error"] ~= errBefore and S.cmd.status == "sending" then
+    S.cmd.status = "error"; S.cmd.text = S.panelError and S.panelError.text or "Command failed"
+  end
+  PushPanels()
 end
 
 -- ACTION: START (MODE), PAUSE, RESUME, DOCK, TOGGLE, ROOMS (ROOMS="a|b", MODE), ALL (MODE), REFRESH
@@ -719,7 +727,11 @@ function ExecuteCommand(strCommand, tParams)
     return
   elseif strCommand == "DYSON_ROBOT_LIST" then
     ReceiveList(tParams); return
+  elseif strCommand == "DYSON_ACK" then
+    if S.cmd then S.cmd.status = "ok"; S.cmd.text = tostring(tParams.TEXT or "Sent to the robot"); PushPanels() end
+    return
   elseif strCommand == "DYSON_ERROR" then
+    if S.cmd then S.cmd.status = "error"; S.cmd.text = tostring(tParams.MESSAGE or "Command failed") end
     SetError(tParams.MESSAGE); Fire("Command Failed"); return
   elseif strCommand == "PANEL_HELLO" then
     local dev = tonumber(tParams.DEVICE)

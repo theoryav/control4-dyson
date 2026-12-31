@@ -201,6 +201,31 @@ do
   local rep = select(1, (function() vac.ExecuteCommand("HUB_RUN_ACTION", { REQ = "x", ACTION = "vacuum_report", ARGS = "{}" }) end)())
 end
 
+-- room clean from the page: payload, acknowledgement and a robot that ignores it
+do
+  local sent = {}
+  local origPublish = agent.Publish
+  agent.Publish = function(r, msg, params, raw) sent[#sent + 1] = { msg = msg, raw = raw, params = params }; return true end
+  agent.S.robots[SN].map.updated = "2026-10-01T10:00:00Z"
+  vac.ExecuteCommand("PANEL", { action = "ROOMS", rooms = "Room A", mode = "Room setting" })
+  advance(500)
+  local start = sent[#sent]
+  check(start and start.msg == "START" and start.raw ~= nil, "room clean sends START")
+  local ok3, j = pcall(cjson.decode, start and start.raw or "")
+  check(ok3 and j.cleaningMode == "zoneConfigured" and j["mode-reason"] == "LAPP" and j.fullCleanType == "immediate", "room START has zoneConfigured, LAPP, immediate")
+  check(ok3 and type(j.cleaningProgramme) == "table" and j.cleaningProgramme.unorderedZones[1] == "1" and start.raw:find('"orderedZones":[]', 1, true)
+    and j.cleaningProgramme.zonesDefinitionLastUpdatedDate == "2026-10-01T10:00:00Z" and j.cleaningProgramme.persistentMapId == "m1", "room START programme complete")
+  check(vac.S.cmd and vac.S.cmd.status == "ok", "page gets an acknowledgement (" .. tostring(vac.S.cmd and vac.S.cmd.text) .. ")")
+  check((vac._vars.PANEL_STATE or ""):find('"status":"ok"', 1, true) ~= nil, "acknowledgement reaches the page state")
+  advance(26000)
+  check(vac.S.cmd.status == "error" and vac.S.cmd.text:find("did not start", 1, true) ~= nil, "a start the robot ignores is reported")
+  -- a room that does not exist is refused at once
+  vac.ExecuteCommand("PANEL", { action = "ROOMS", rooms = "Garage", mode = "Room setting" })
+  advance(500)
+  check(vac.S.cmd.status == "error" and vac.S.cmd.text:find("No matching rooms", 1, true) ~= nil, "unknown room refused (" .. tostring(vac.S.cmd.text) .. ")")
+  agent.Publish = origPublish
+end
+
 -- My Dyson tile shown under Comfort once
 do
   local shown = 0

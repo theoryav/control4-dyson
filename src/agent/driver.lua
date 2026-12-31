@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 
 require("hub_reporter")
 require("theory_updater")
@@ -673,12 +673,16 @@ function HandleMqtt(r, typ, flags, body)
   end
 end
 
-function Publish(r, msg, params)
+function Publish(r, msg, params, rawJson)
   if not r.connected then return false end
-  local m = { msg = msg, time = IsoTime() }
-  for k, v in pairs(params or {}) do m[k] = v end
-  local js = JsonEncode(m)
+  local js = rawJson
+  if not js then
+    local m = { msg = msg, time = IsoTime() }
+    for k, v in pairs(params or {}) do m[k] = v end
+    js = JsonEncode(m)
+  end
   if not js then return false end
+  if msg ~= "REQUEST-CURRENT-STATE" then pcall(HubReporter.Log, "info", "Sent " .. msg .. " to " .. Clean(r.name)) end
   Dbg("Publish", r.serial, js)
   SendMqtt(r, MqttPublish(r, r.type .. "/" .. r.serial .. "/command", js))
   return true
@@ -714,6 +718,9 @@ function HandleMessage(r, topic, payload)
     m.newstate, m.oldstate, m.newActiveFaults, m.oldActiveFaults = nil, nil, nil, nil
   elseif msg ~= "CURRENT-STATE" then
     return
+  end
+  if m.state and m.state ~= r.status.state then
+    pcall(HubReporter.Log, "info", Clean(r.name) .. " state " .. tostring(r.status.state) .. " -> " .. tostring(m.state))
   end
   if m.state then
     for _, k in ipairs(RESET_KEYS) do r.status[k] = nil end
@@ -803,7 +810,7 @@ local POWER_SET = {
 
 -- set a room's saved cleaning mode in the Dyson cloud (same as the app's room setting)
 function SetZoneMode(r, zone, mode, cb)
-  Api("PUT", "/v1/app/" .. r.serial .. "/persistent-maps/" .. r.map.id .. "/zones/" .. zone.id .. "/behaviour",
+  Api("PUT", "/v1/app/" .. r.serial .. "/" .. r.map.id .. "/zones/" .. zone.id .. "/zone-behaviours",
     { cleaningStrategy = mode }, function(ok, code)
       if code == 401 then TokenRejected(); return end
       if ok then zone.mode = mode end
@@ -811,13 +818,38 @@ function SetZoneMode(r, zone, mode, cb)
     end)
 end
 
+local function JStr(v)
+  return '"' .. tostring(v):gsub('[%c"\\]', function(c)
+    if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
+    return string.format("\\u%04x", c:byte())
+  end) .. '"'
+end
+
 function StartZones(r, ids)
-  local prog = { persistentMapId = r.map.id, unorderedZones = ids }
-  if r.map.updated then prog.zonesDefinitionLastUpdatedDate = r.map.updated end
-  Publish(r, "START", {
-    ["mode-reason"] = "RAPP", fullCleanType = "immediate",
-    cleaningMode = "zoneConfigured", cleaningProgramme = prog,
-  })
+  -- the robot only honours a room clean when the map's zone definition date is included
+  local z = {}
+  for i, id in ipairs(ids) do z[i] = JStr(id) end
+  local prog = '{"persistentMapId":' .. JStr(r.map.id) .. ',"orderedZones":[],"unorderedZones":[' .. table.concat(z, ",") .. "]"
+    .. (r.map.updated and (',"zonesDefinitionLastUpdatedDate":' .. JStr(r.map.updated)) or "") .. "}"
+  local js = '{"msg":"START","time":' .. JStr(IsoTime()) .. ',"mode-reason":"LAPP","fullCleanType":"immediate","cleaningMode":"zoneConfigured","cleaningProgramme":' .. prog .. "}"
+  Dbg("Zone start", js)
+  return Publish(r, "START", nil, js)
+end
+
+-- a start that the robot ignores gets reported instead of looking like nothing happened
+function WatchStart(r, dev)
+  local before = tostring(r.status.state or "")
+  local token = {}
+  r.startWatch = token
+  C4:SetTimer(25000, function()
+    if r.startWatch ~= token then return end
+    r.startWatch = nil
+    local now = tostring(r.status.state or "")
+    if now == before and not now:find("RUNNING") and not now:find("CLEAN") then
+      pcall(HubReporter.Log, "warn", "Robot did not start (state still " .. now .. ")")
+      if dev then C4:SendToDevice(dev, "DYSON_ERROR", { MESSAGE = "The robot did not start - check it in the MyDyson app" }, true) end
+    end
+  end)
 end
 
 -- value: room names; mode: "" (keep room settings), a single mode for all rooms,
@@ -848,7 +880,11 @@ function CleanRooms(r, value, mode, dev)
     end
   end
   if #ids == 0 then return "No matching rooms: " .. tostring(value) end
-  if #changes == 0 then StartZones(r, ids); return end
+  if #changes == 0 then
+    if not StartZones(r, ids) then return "Robot is not connected to the cloud" end
+    WatchStart(r, dev)
+    return
+  end
   -- update room modes first, then start
   local left, failed = #changes, {}
   for _, c in ipairs(changes) do
@@ -859,18 +895,24 @@ function CleanRooms(r, value, mode, dev)
         if #failed > 0 and dev then
           C4:SendToDevice(dev, "DYSON_ERROR", { MESSAGE = "Could not set cleaning mode for " .. table.concat(failed, ", ") .. " - cleaning with the app setting" }, true)
         end
-        StartZones(r, ids)
+        if StartZones(r, ids) then
+          WatchStart(r, dev)
+          if dev then C4:SendToDevice(dev, "DYSON_ACK", { TEXT = "Sent to the robot" }, true) end
+        elseif dev then
+          C4:SendToDevice(dev, "DYSON_ERROR", { MESSAGE = "Robot is not connected to the cloud" }, true)
+        end
         SendStatus(r)
       end
     end)
   end
+  return nil, true   -- started after the room modes are saved
 end
 
 function RobotCommand(r, action, value, mode, dev)
   if not r.connected then return "Robot is not connected to the cloud" end
   local st = r.status
   if action == "START" then
-    local p = { ["mode-reason"] = "RAPP", fullCleanType = "immediate" }
+    local p = { ["mode-reason"] = "LAPP", fullCleanType = "immediate" }
     if st.defaultCleaningMode ~= nil then p.cleaningMode = "global" end
     if st.defaultCleaningStrategy ~= nil then p.cleaningStrategy = st.defaultCleaningStrategy end
     mode = tostring(mode or "")
@@ -885,9 +927,10 @@ function RobotCommand(r, action, value, mode, dev)
         Publish(r, "STATE-SET", { ["mode-reason"] = "RAPP", data = { defaultVacuumPowerMode = v } })
       end
     end
-    Publish(r, "START", p)
+    if not Publish(r, "START", p) then return "Robot is not connected to the cloud" end
+    WatchStart(r, dev)
   elseif action == "PAUSE" or action == "RESUME" or action == "ABORT" then
-    Publish(r, action, { ["mode-reason"] = "RAPP" })
+    if not Publish(r, action, { ["mode-reason"] = "RAPP" }) then return "Robot is not connected to the cloud" end
   elseif action == "ZONES" then
     return CleanRooms(r, value, mode, dev)
   elseif action == "POWER" then
@@ -1010,11 +1053,14 @@ function ExecuteCommand(strCommand, tParams)
   if strCommand == "DYSON_COMMAND" then
     local dev = tonumber(tParams.DEVICE)
     local r = S.robots[tParams.SERIAL or ""]
-    local err
+    local err, pending
     if not r then err = "Robot not found on the MyDyson account"
-    else err = RobotCommand(r, tParams.ACTION, tParams.VALUE, tParams.MODE, dev) end
+    else err, pending = RobotCommand(r, tParams.ACTION, tParams.VALUE, tParams.MODE, dev) end
     if err and dev then C4:SendToDevice(dev, "DYSON_ERROR", { MESSAGE = err }, true) end
-    if err then Dbg("Command failed:", err) end
+    if err then Dbg("Command failed:", err); pcall(HubReporter.Log, "warn", "Command " .. tostring(tParams.ACTION) .. " failed: " .. err) end
+    if not err and dev and tParams.ACTION ~= "REFRESH" then
+      C4:SendToDevice(dev, "DYSON_ACK", { TEXT = pending and "Saving room modes, then starting" or "Sent to the robot" }, true)
+    end
     return
   end
 end

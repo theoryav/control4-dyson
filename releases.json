@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.13",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Room cleaning fix (start command format, room mode address), command feedback on the My Dyson page, robot that ignores a start is reported.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.13/my_dyson_agent.c4z",
+          "sha256": "0d7f9c0b99aeb1c8e1cc85ae91802bd56a6a7162ff492cad39a655abfd9b7cd8"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.13",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.13/dyson_robot_vacuum.c4z",
+          "sha256": "07702cc8d6721b80ff2cd30e21c78072c0b2c3867f0522ac69e1b2d520048c8e"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.12",
       "status": "beta",
       "critical": false,

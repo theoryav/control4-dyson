@@ -149,6 +149,24 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   // ---- talking to the driver ------------------------------------------------
+  // command feedback: every press shows Sending, then the driver's answer
+  var lastCmdN = null, lastCmdKey = "", waitTimer = null;
+  function pressed() {
+    toast("Sending…");
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () { toast("No answer from the controller - try again"); }, 8000);
+  }
+  function cmdFeedback() {
+    var c = S && S.cmd;
+    if (!c) return;
+    var key = c.n + "|" + c.status + "|" + c.text;
+    if (lastCmdN === null) { lastCmdN = c.n; lastCmdKey = key; return; }   // first state: no old news
+    if (key === lastCmdKey) return;
+    lastCmdKey = key; lastCmdN = c.n;
+    if (c.status === "sending") return;
+    clearTimeout(waitTimer);
+    toast(c.status === "error" ? "Not sent: " + c.text : c.text);
+  }
   function send(obj) {
     if (!HAS_C4) { demoCommand(obj); return; }
     try { window.C4.sendCommand("PANEL", JSON.stringify(obj), true, true); }
@@ -199,6 +217,7 @@
     S = st;
     busyUntil = 0;
     render();
+    cmdFeedback();
     return true;
   }
   // callbacks may pass more than one argument (e.g. variable name, then value): try each
@@ -284,7 +303,7 @@
     $("hint").textContent = !S.online ? "The robot is offline. It reports in when it wakes up." :
       (tab === "rooms" && !S.session ? "Tap rooms to select them." : "");
 
-    if (S.error && S.error !== lastErr) { lastErr = S.error; toast(S.error); }
+    if (S.error && S.error !== lastErr) { lastErr = S.error; if (!(S.cmd && S.cmd.status === "error")) toast(S.error); }
     if (!S.error) lastErr = "";
   }
 
@@ -319,9 +338,9 @@
       else if (S.paused) send({ action: "RESUME" });
       else if (tab === "rooms") send({ action: "ROOMS", rooms: selectedNames().join("|"), mode: roomMode || "Room setting" });
       else send({ action: "START", mode: homeMode });
-      busy(); return;
+      pressed(); busy(); return;
     }
-    if ($("dock").contains(e.target)) { if (!$("dock").disabled) { send({ action: "DOCK" }); busy(); } return; }
+    if ($("dock").contains(e.target)) { if (!$("dock").disabled) { send({ action: "DOCK" }); pressed(); busy(); } return; }
   });
 
   // ---- start-up -------------------------------------------------------------
