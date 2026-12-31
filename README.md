@@ -25,6 +25,14 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 - **Debug Mode:** off by default, and turns itself off after 10 minutes.
 - **Updates from this repo**, and reports to the THEORY Driver Hub when it is installed (see below).
 
+## Graphics
+
+### Icons
+
+![Composer and Navigator icons used by these drivers](docs/icons.png)
+
+Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
+
 ## Tested equipment
 
 Only what was confirmed on real hardware is listed here.
