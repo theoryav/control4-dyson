@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Dyson Vacuum Panel: now a standalone UI Button device so its tile shows in Navigator and opens the page. Delete the panel and add it again (Update Driver cannot add the tile).",
+      "files": {
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.4/dyson_vacuum_panel.c4z",
+          "sha256": "ce54ed800b19da43bb59457babdd12467f80e4d9798ff2ad08af5fc1919f43cd"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.3",
       "status": "beta",
       "critical": false,

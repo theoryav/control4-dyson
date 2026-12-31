@@ -131,6 +131,15 @@ check((panel.Properties["Status"] or "") ~= "", "new panel sets its Status (" ..
 check((panel.Properties["Vacuums Found"] or ""):match("^1 ") ~= nil, "new panel finds the vacuum (" .. tostring(panel.Properties["Vacuums Found"]) .. ")")
 check(panel.S.vacuum == 200, "new panel picks the only vacuum by itself")
 
+-- the panel must be a standalone UI Button device so Navigator can show its tile
+do
+  local x = io.open(ROOT .. "/panel/driver.xml"):read("*a")
+  check(not x:find("<combo>", 1, true), "panel driver.xml is not a combo driver")
+  check(x:find(">uibutton</proxy>", 1, true) ~= nil, "panel has a uibutton proxy")
+  check(x:find('<web_view_url proxybindingid="5001">controller://driver/dyson_vacuum_panel/index.html</web_view_url>', 1, true) ~= nil, "panel web view URL set")
+  check(io.open(ROOT .. "/panel/www/index.html") ~= nil, "panel page is in www/")
+end
+
 -- versions and updater properties
 for n, e in pairs({ agent = agent, vacuum = vac, panel = panel }) do
   check(e.DRIVER_VERSION:match("^%d%d%d%d%.%d%d%.%d%d%.%d+$") ~= nil, n .. " date-based version")

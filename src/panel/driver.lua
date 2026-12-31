@@ -10,7 +10,7 @@
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2026.12.30.3"
+DRIVER_VERSION = "2026.12.30.4"
 
 require("hub_reporter")
 require("theory_updater")
@@ -180,8 +180,7 @@ function ApplyState(json)
   else icon = "idle" end
   local desc = text .. (battery and (" - " .. battery .. "%") or "")
   if S.icon ~= icon or S.desc ~= desc then
-    S.icon, S.desc = icon, desc
-    C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = icon, icon_description = desc })
+    S.icon, S.desc = icon, desc   -- the tile keeps one fixed icon; state shows on the page
   end
 end
 
@@ -301,7 +300,6 @@ function OnDriverLateInit()
   local id = tonumber(Prop("Vacuum")) or tonumber(saved or "")
   if id then S.vacuum = id end
   SetProp("Status", "Waiting for the vacuum...")
-  C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })
   C4:SetTimer(1500, function() Discover(); Hello() end)
   -- send the web view address at runtime as well as in driver.xml
   C4:SetTimer(3000, function() C4:SendToProxy(PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
