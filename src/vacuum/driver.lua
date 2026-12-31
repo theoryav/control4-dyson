@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.11"
+DRIVER_VERSION = "2026.12.30.12"
 
 require("hub_reporter")
 require("theory_updater")
@@ -792,22 +792,34 @@ function ShowPanel.run()
   pcall(function() room = tonumber(C4:RoomGetId()) end)
   if not panel then ShowPanel.status = "Panel tile not found"; return false end
   if not room or room == 0 then ShowPanel.status = "Room not found"; return false end
-  for _, group in ipairs({ "COMFORT", "Comfort" }) do
-    pcall(function()
-      C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = group, DEVICE_ID = panel, IS_HIDDEN = false })
-    end)
-  end
-  ShowPanel.status = "Shown under Comfort in room " .. room .. " (once)"
+  -- the room's Comfort menu is the "OrderedComfortList" group
+  pcall(function()
+    C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = "OrderedComfortList", DEVICE_ID = panel, IS_HIDDEN = false })
+  end)
+  ShowPanel.status = "Sent to room " .. room .. " for tile " .. panel
+  -- check: does the room now list the tile under Comfort?
+  C4:SetTimer(2000, function()
+    local listed
+    pcall(function() listed = tostring(C4:SendUIRequest(room, "GET_COMFORT_DEVICES", {})) end)
+    if listed and listed ~= "" and listed ~= "nil" then
+      local found = listed:find("<id>" .. panel .. "</id>", 1, true) ~= nil
+      ShowPanel.status = ShowPanel.status .. (found and ", listed under Comfort" or ", not listed under Comfort")
+      if not found then ShowPanel.comfortList = listed:sub(1, 1500) end
+    else
+      ShowPanel.status = ShowPanel.status .. ", Comfort list not readable"
+    end
+    pcall(HubReporter.Log, "info", "My Dyson tile: " .. ShowPanel.status)
+  end)
   pcall(HubReporter.Log, "info", "My Dyson tile " .. ShowPanel.status)
   return true
 end
 
 function ShowPanel.firstInit()
-  if C4:PersistGetValue("PanelShown") == "1" then
+  if C4:PersistGetValue("ComfortShown") == "1" then
     ShowPanel.status = "Shown once already (left as set in Composer)"
     return
   end
-  if ShowPanel.run() then C4:PersistSetValue("PanelShown", "1") end
+  if ShowPanel.run() then C4:PersistSetValue("ComfortShown", "1") end
 end
 
 function UIRequest(strCommand, tParams)
@@ -933,6 +945,7 @@ function VacuumReport()
     "Last error: " .. (Prop("Last Error") ~= "" and Prop("Last Error") or "none"),
     "Panel page: last state " .. (S.pageJson and (#S.pageJson .. " bytes") or "none yet") .. ", last message from page " .. (S.pageSeen or "none yet"),
     "My Dyson tile: " .. tostring(ShowPanel and ShowPanel.status),
+    (ShowPanel and ShowPanel.comfortList) and ("Room Comfort list: " .. ShowPanel.comfortList) or "",
     "Page log:",
   }
   for _, l in ipairs(S.pageLog or {}) do t[#t + 1] = "  " .. l end

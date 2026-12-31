@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.12",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Fixes making the My Dyson tile Visible under Comfort; runs once more on this update.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.12",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.12/dyson_robot_vacuum.c4z",
+          "sha256": "677ba37ec87e151d9050e363589f02d458ee468f9730d58be489de290957dc82"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.11",
       "status": "beta",
       "critical": false,

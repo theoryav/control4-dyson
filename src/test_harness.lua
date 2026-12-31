@@ -207,7 +207,7 @@ do
   for _, m in ipairs(roomInbox) do
     if m.from == 200 and m.cmd == "SET_DEVICE_HIDDEN_STATE" and m.p.IS_HIDDEN == false and m.p.DEVICE_ID == 202 then shown = shown + 1 end
   end
-  check(shown >= 1 and vac._persist and vac._persist.PanelShown == "1", "My Dyson tile made visible under Comfort in its room")
+  check(shown >= 1 and vac._persist and vac._persist.ComfortShown == "1" and roomInbox[1].p.PROXY_GROUP == "OrderedComfortList", "My Dyson tile made visible under Comfort in its room")
   roomInbox = {}
   vac.ShowPanel.firstInit()
   check(#roomInbox == 0, "My Dyson tile not forced visible again")
