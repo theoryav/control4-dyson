@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.2"
+DRIVER_VERSION = "2026.12.30.3"
 
 require("hub_reporter")
 require("theory_updater")
@@ -912,7 +912,7 @@ function RobotCommand(r, action, value, mode, dev)
   if not r.connected then return "Robot is not connected to the cloud" end
   local st = r.status
   if action == "START" then
-    local p = { ["mode-reason"] = "LAPP", fullCleanType = "immediate" }
+    local p = { ["mode-reason"] = "RAPP", fullCleanType = "immediate" }
     if st.defaultCleaningMode ~= nil then p.cleaningMode = "global" end
     if st.defaultCleaningStrategy ~= nil then p.cleaningStrategy = st.defaultCleaningStrategy end
     mode = tostring(mode or "")

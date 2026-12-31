@@ -2,8 +2,28 @@
   "family": "dyson",
   "releases": [
     {
-      "version": "2026.12.30.13",
+      "version": "2026.12.30.14",
       "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Room cleaning fix (zone start format, room mode address), command feedback on the My Dyson page; whole-home start unchanged from the confirmed form.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2026.12.30.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.14/my_dyson_agent.c4z",
+          "sha256": "187901e17aa5c09254c6035c094349b154f4f3edf21c0d56376f33b261b014c2"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.14",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.14/dyson_robot_vacuum.c4z",
+          "sha256": "6666f4f8417b577fc92e07c428808c986385196b32814fe3aad8d9c196fa2bee"
+        }
+      }
+    },
+    {
+      "version": "2026.12.30.13",
+      "status": "withdrawn",
       "critical": false,
       "published": "2026-12-31",
       "stable_since": null,
