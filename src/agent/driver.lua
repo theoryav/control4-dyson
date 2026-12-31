@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.3"
+DRIVER_VERSION = "2026.12.30.4"
 
 require("hub_reporter")
 require("theory_updater")
@@ -769,7 +769,7 @@ function SendStatus(r)
     DEFAULT_POWER = tostring(PowerOf(r, false) or ""),
     CLEAN_MODE = tostring(r.status.currentCleaningMode or ""),
     FAULTS = Clean(FaultText(r.status)),
-    ZONES = "", MAP = "", ZONE_MODES = "", ZONES_ACTIVE = "",
+    ZONES = "", MAP = "", ZONE_MODES = "", ZONES_ACTIVE = "", CURRENT_ZONE = "",
   }
   if r.map then
     local z, zm, active, byId = {}, {}, {}, {}
@@ -793,6 +793,9 @@ function SendStatus(r)
       for _, zid in ipairs(st.cleaningProgramme.unorderedZones) do active[#active + 1] = byId[tostring(zid)] end
     end
     p.ZONES_ACTIVE = table.concat(active, "|")
+    -- room the robot is in now (reported while it moves around the map)
+    local here = st.zoneId or st.newZoneId
+    if here ~= nil then p.CURRENT_ZONE = byId[tostring(here)] or "" end
   end
   for dev, sn in pairs(S.vacuums) do
     if sn == r.serial then C4:SendToDevice(dev, "DYSON_STATUS", p, true) end

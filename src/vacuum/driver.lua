@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.14"
+DRIVER_VERSION = "2026.12.30.15"
 
 require("hub_reporter")
 require("theory_updater")
@@ -205,6 +205,7 @@ function ApplyStatus(p)
   end
 
   -- rooms (Vis Nav)
+  S.currentRoom = p.CURRENT_ZONE or ""
   S.zones = {}
   for z in (p.ZONES or ""):gmatch("[^|]+") do S.zones[#S.zones + 1] = z end
   S.appModes = {}
@@ -621,6 +622,7 @@ function PanelJson()
     '"docked":' .. (f.docked and "true" or "false"),
     '"fault":' .. (f.fault and "true" or "false"),
     '"wholeHome":' .. (AllRoomsActive() and "true" or "false"),
+    '"room":' .. JsonStr(S.currentRoom or ""),
     '"modes":[' .. table.concat(modes, ",") .. "]",
     '"rooms":[' .. table.concat(rooms, ",") .. "]",
     '"error":' .. JsonStr(err),

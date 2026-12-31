@@ -226,6 +226,17 @@ do
   agent.Publish = origPublish
 end
 
+-- current room reaches the page
+do
+  local r = agent.S.robots[SN]
+  r.status.newZoneId = 1
+  agent.SendStatus(r)
+  advance(100)
+  check(vac.S.currentRoom == "Room A", "current room passed to vacuum (" .. tostring(vac.S.currentRoom) .. ")")
+  vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"room":"Room A"', 1, true) ~= nil, "current room in page state")
+end
+
 -- My Dyson tile shown under Comfort once
 do
   local shown = 0

@@ -255,6 +255,7 @@
       var act = S.rooms.filter(function (r) { return r.active; }).map(function (r) { return r.name; });
       if (act.length) sub.push(act.join(", "));
     } else if (S.session && S.wholeHome) sub.push("Whole home");
+    if (S.session && S.room && S.cleaning) sub.push("now in " + S.room);
     if (!S.session && S.defaultPower) sub.push("Default: " + S.defaultPower);
     $("sub").textContent = sub.join(" · ");
     $("fault").textContent = S.faults ? "Needs attention: " + S.faults : "Needs attention";
