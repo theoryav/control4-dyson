@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.6",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Dyson Vacuum Panel: the robot is picked by name in Dyson Robot, like the vacuum driver. Includes the page diagnostics from 2026.12.30.5.",
+      "files": {
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.6",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.6/dyson_vacuum_panel.c4z",
+          "sha256": "02ad3b31862f5e590dcc6c1e091e8cca78f59bb5be29ee843752450c0abb6eb4"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.5",
       "status": "beta",
       "critical": false,

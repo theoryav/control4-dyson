@@ -171,10 +171,14 @@ advance(2000)
 check(vac.S.agent == 100, "vacuum found the agent")
 check((vac.Properties["Battery"] or ""):find("100") ~= nil, "vacuum shows battery from agent (" .. tostring(vac.Properties["Battery"]) .. ")")
 
--- panel: vacuum picked from the Composer device selector
-panel.Properties["Vacuum"] = "200"; panel.OnPropertyChanged("Vacuum")
+-- panel: robot picked by name, like the vacuum driver
+panel.ExecuteCommand("LUA_ACTION", { ACTION = "Refresh" })
 advance(2000)
-check(panel.S.vacuum == 200, "panel follows the vacuum picked in the Vacuum property")
+local plist = panel._props["Dyson Robot.list"] or ""
+check(plist:find("Robot", 1, true) ~= nil and not plist:find("device", 1, true), "panel lists the robot by name (" .. plist .. ")")
+panel.Properties["Dyson Robot"] = plist:match("^[^,]+"); panel.OnPropertyChanged("Dyson Robot")
+advance(2000)
+check(panel.S.vacuum == 200, "panel follows the robot picked in Dyson Robot")
 check(vac.S.panels[300] ~= nil, "vacuum registered the panel")
 
 -- hub actions

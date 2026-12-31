@@ -6,7 +6,7 @@
 	<model>Dyson Vacuum Panel</model>
 	<created>10/26/2026 12:00</created>
 	<modified>12/30/2026 12:00</modified>
-	<version>2026123005</version>
+	<version>2026123006</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -44,17 +44,8 @@
 				<default>Panel</default>
 			</property>
 			<property>
-				<name>Vacuum</name>
-				<type>DEVICE_SELECTOR</type>
-				<items>
-					<item>dyson_robot_vacuum.c4z</item>
-				</items>
-				<multiselect>false</multiselect>
-				<default></default>
-			</property>
-			<property>
-				<name>Vacuum Device ID</name>
-				<type>STRING</type>
+				<name>Dyson Robot</name>
+				<type>DYNAMIC_LIST</type>
 				<default></default>
 			</property>
 			<property>

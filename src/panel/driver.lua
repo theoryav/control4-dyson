@@ -4,13 +4,13 @@
 
   A Navigator web view (UI Button proxy) showing a Dyson Robot Vacuum's
   status with Start / Pause / Dock, cleaning modes and room selection.
-  Pick the vacuum in the "Vacuum" property (Composer lists every Dyson
-  Robot Vacuum driver there). The page talks to
+  Pick the robot in the "Dyson Robot" property, the same way the Dyson
+  Robot Vacuum driver does (chosen automatically when there is only one). The page talks to
   this driver through the UI Button JavaScript API; this driver relays to the
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2026.12.30.5"
+DRIVER_VERSION = "2026.12.30.6"
 
 require("hub_reporter")
 require("theory_updater")
@@ -74,7 +74,8 @@ local function Found(id, name, src)
   if not id or id == C4:GetDeviceID() then return end
   local f = S.found[id] or { src = {} }
   -- prefer the name given to the driver in Composer; otherwise the robot's name
-  if name and name ~= "" and (not f.name or (src == "file" and not f.src.file)) then f.name = name end
+  -- prefer the robot's own name (from My Dyson Agent), as the vacuum driver shows it
+  if name and name ~= "" and (not f.name or (src == "agent" and not f.src.agent)) then f.name = name end
   f.src[src] = true
   S.found[id] = f
 end
@@ -104,8 +105,6 @@ function Discover()
   if S.agent then
     C4:SendToDevice(S.agent, "DYSON_LIST_VACUUMS", { DEVICE = tostring(C4:GetDeviceID()) }, true)
   end
-  local manual = tonumber(Prop("Vacuum Device ID"))
-  if manual then Found(manual, nil, "manual") end
   ListVacuums()
 end
 
@@ -120,7 +119,8 @@ function ListVacuums()
     local f = S.found[id]
     if f.src.file then nFile = nFile + 1 end
     if f.src.agent then nAgent = nAgent + 1 end
-    local label = tostring(f.name or "Dyson Robot Vacuum"):gsub("[,|~]", " ") .. " (device " .. id .. ")"
+    local label = tostring(f.name or "Dyson Robot Vacuum"):gsub("[,|~]", " ")
+    if S.vacuums[label] then label = label .. " " .. id end
     names[#names + 1] = label
     S.vacuums[label] = id
     if id == S.vacuum then current = label end
@@ -128,7 +128,8 @@ function ListVacuums()
   SetProp("Vacuums Found", #ids .. " (by file name " .. nFile .. ", from My Dyson Agent " .. nAgent .. ")"
     .. (S.agent and "" or " - My Dyson Agent not found"))
   if #names == 0 then
-    if not S.vacuum then SetProp("Status", "Pick the vacuum in the Vacuum property") end
+    C4:UpdatePropertyList("Dyson Robot", "(none found)", "(none found)")
+    if not S.vacuum then SetProp("Status", "No Dyson Robot Vacuum driver found - add one, then run Refresh") end
     return
   end
   if not current and not S.vacuum and #names == 1 then
@@ -137,12 +138,14 @@ function ListVacuums()
     C4:PersistSetValue("Vacuum", S.vacuum)
     Hello()
   end
-  if not S.vacuum then SetProp("Status", "Pick the vacuum in the Vacuum property") end
+  if not current then names[#names + 1] = "(choose a robot)"; current = "(choose a robot)" end
+  C4:UpdatePropertyList("Dyson Robot", table.concat(names, ","), current)
+  if not S.vacuum then SetProp("Status", "Choose the robot in the Dyson Robot property") end
 end
 
 function Hello()
   if not S.vacuum then
-    SetProp("Status", "Pick the vacuum in the Vacuum property")
+    SetProp("Status", "Choose the robot in the Dyson Robot property")
     return
   end
   C4:SendToDevice(S.vacuum, "PANEL_HELLO", { DEVICE = tostring(C4:GetDeviceID()) }, true)
@@ -274,25 +277,13 @@ end
 
 function OnPropertyChanged(strProperty)
   local v = Prop(strProperty)
-  if strProperty == "Vacuum" then
-    local id = tonumber(v)
+  if strProperty == "Dyson Robot" then
+    local id = S.vacuums[v]
     if id and id ~= S.vacuum then
       if S.vacuum then C4:SendToDevice(S.vacuum, "PANEL_BYE", { DEVICE = tostring(C4:GetDeviceID()) }, true) end
       S.vacuum = id
       C4:PersistSetValue("Vacuum", id)
       Hello()
-    end
-  elseif strProperty == "Vacuum Device ID" then
-    local id = tonumber(v)
-    if id then
-      Found(id, nil, "manual")
-      if id ~= S.vacuum then
-        if S.vacuum then C4:SendToDevice(S.vacuum, "PANEL_BYE", { DEVICE = tostring(C4:GetDeviceID()) }, true) end
-        S.vacuum = id
-        C4:PersistSetValue("Vacuum", id)
-        Hello()
-      end
-      ListVacuums()
     end
   elseif strProperty == "Debug Mode" then
     SetDebug(v == "On")
@@ -311,7 +302,7 @@ function OnDriverLateInit()
   -- PersistGetValue returns no value at all for a key never stored (new driver),
   -- so read it into a local before tonumber()
   local saved = C4:PersistGetValue("Vacuum")
-  local id = tonumber(Prop("Vacuum")) or tonumber(saved or "")
+  local id = tonumber(saved or "")
   if id then S.vacuum = id end
   SetProp("Status", "Waiting for the vacuum...")
   C4:SetTimer(1500, function() Discover(); Hello() end)
