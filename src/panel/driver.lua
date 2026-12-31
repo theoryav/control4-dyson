@@ -10,7 +10,7 @@
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2026.12.30.4"
+DRIVER_VERSION = "2026.12.30.5"
 
 require("hub_reporter")
 require("theory_updater")
@@ -157,6 +157,9 @@ function Publish(json)
   C4:SetVariable("PANEL_STATE", json)
   -- ... and also gets it as a DataToUI, whichever channel the Navigator delivers
   pcall(C4.SendDataToUI, C4, "PANEL_STATE", { json = json })
+  -- and as plain XML, which the Navigator turns into JSON for the page
+  local x = json:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+  pcall(C4.SendDataToUI, C4, "<panel_state>" .. x .. "</panel_state>")
 end
 
 function ApplyState(json)
@@ -204,6 +207,17 @@ function PageCommand(tParams)
     end
   end
   action = tostring(action or ""):upper()
+  S.pageSeen = os.date("%Y-%m-%d %H:%M:%S") .. " " .. action
+  if action == "LOG" then
+    local text = tostring(Get(tParams, "TEXT") or "")
+    S.pageLog = S.pageLog or {}
+    table.insert(S.pageLog, os.date("%H:%M:%S") .. " " .. text)
+    while #S.pageLog > 20 do table.remove(S.pageLog, 1) end
+    pcall(HubReporter.Log, "info", "Page: " .. text)
+    Dbg("Page:", text)
+    return
+  end
+  pcall(HubReporter.Log, "info", "Page command " .. action)
   Dbg("Page command", action, tostring(Get(tParams, "MODE") or ""), tostring(Get(tParams, "ROOMS") or ""))
   if action == "GET_STATE" or action == "" then
     if S.json then
@@ -320,7 +334,10 @@ function PanelReport()
     "Vacuums found: " .. Prop("Vacuums Found") .. " (" .. n .. " candidates)",
     "Web page URL: " .. PANEL_URL,
     "Last state sent to page: " .. (S.json and (#S.json .. " bytes") or "none yet"),
+    "Last message from page: " .. (S.pageSeen or "none yet"),
+    "Page log:",
   }
+  for _, l in ipairs(S.pageLog or {}) do t[#t + 1] = "  " .. l end
   return table.concat(t, "\n")
 end
 

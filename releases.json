@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Dyson Vacuum Panel: page accepts state delivered as XML, reports what it receives to the driver log, and leaves room for the phone navigation bar.",
+      "files": {
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.5/dyson_vacuum_panel.c4z",
+          "sha256": "e251b43293b6e1e531cf14c6a82ae9aa1490e4da12a5263f9b0b9a3876b91bdb"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.4",
       "status": "beta",
       "critical": false,

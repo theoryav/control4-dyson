@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Robot Vacuum</title>
 <style>
   :root {
@@ -78,7 +78,7 @@
   .hint { color: var(--dim); font-size: 13px; }
   .hidden { display: none !important; }
 
-  footer { display: flex; gap: 12px; padding: 14px 20px 18px; background: linear-gradient(transparent, var(--bg) 30%); }
+  footer { display: flex; gap: 12px; padding: 14px 20px calc(56px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--bg) 30%); }
   .btn { flex: 1; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .btn.primary { background: var(--accent); color: var(--accent-ink); flex: 2; }
   .btn.secondary { background: var(--card2); }
@@ -152,6 +152,7 @@
   function findState(x, depth) {
     if (depth > 6 || x == null) return null;
     if (typeof x === "string") {
+      if (x.indexOf("&quot;") >= 0) x = unescapeXml(x);
       if (x.indexOf('"v"') === -1 && x.indexOf("PANEL") === -1 && x.indexOf("{") === -1) return null;
       try { return findState(JSON.parse(x), depth + 1); } catch (e) {
         var i = x.indexOf('{"v":1');
@@ -165,8 +166,25 @@
     }
     return null;
   }
-  function receive(raw) {
+  function unescapeXml(t) {
+    return t.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
+  // report the first few raw messages to the driver, so problems show in its log
+  var reported = 0;
+  function report(kind, raw) {
+    if (reported >= 4) return;
+    reported++;
+    var t;
+    try { t = typeof raw === "string" ? raw : JSON.stringify(raw); } catch (e) { t = String(raw); }
+    send({ action: "LOG", text: kind + " #" + reported + ": " + String(t).slice(0, 700) });
+  }
+  function receive(raw, kind) {
+    report(kind || "message", raw);
     var st = findState(raw, 0);
+    if (!st && typeof raw === "string" && raw.indexOf("&quot;") >= 0) st = findState(unescapeXml(raw), 0);
+    if (!st && raw && typeof raw === "object") {
+      try { var j = JSON.stringify(raw); if (j.indexOf("&quot;") >= 0) st = findState(unescapeXml(j), 0); } catch (e) {}
+    }
     if (!st) return;
     lastHeard = Date.now();
     if (st.seq === lastSeq && S) return;
@@ -175,11 +193,11 @@
     busyUntil = 0;
     render();
   }
-  window.onDataToUi = receive;
-  window.onVariable = receive;
+  window.onDataToUi = function (r) { receive(r, "onDataToUi"); };
+  window.onVariable = function (r) { receive(r, "onVariable"); };
   window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
-  window.onSubscribeToDataToUiError = function (m) { console.log("DataToUi subscribe error", m); };
-  window.onSubscribeToVariableError = function (n, m) { console.log("Variable subscribe error", n, m); };
+  window.onSubscribeToDataToUiError = function (m) { console.log("DataToUi subscribe error", m); send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
+  window.onSubscribeToVariableError = function (n, m) { console.log("Variable subscribe error", n, m); send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
 
   // ---- rendering ------------------------------------------------------------
   function render() {
@@ -294,8 +312,9 @@
   // ---- start-up -------------------------------------------------------------
   function hello() { send({ action: "GET_STATE" }); }
   if (HAS_C4) {
-    try { window.C4.subscribeToVariable("PANEL_STATE", true); } catch (e) { console.log(e); }
-    try { window.C4.subscribeToDataToUi(true); } catch (e) { console.log(e); }
+    send({ action: "LOG", text: "page loaded: " + location.href + " | " + navigator.userAgent.slice(0, 160) });
+    try { window.C4.subscribeToVariable("PANEL_STATE", true); } catch (e) { send({ action: "LOG", text: "subscribeToVariable threw: " + e }); }
+    try { window.C4.subscribeToDataToUi(true); } catch (e) { send({ action: "LOG", text: "subscribeToDataToUi threw: " + e }); }
     hello();
     setTimeout(function () { if (!S) hello(); }, 3000);
     setInterval(function () { if (Date.now() - lastHeard > 60000) hello(); }, 20000);
