@@ -181,6 +181,22 @@ advance(2000)
 check(panel.S.vacuum == 200, "panel follows the robot picked in Dyson Robot")
 check(vac.S.panels[300] ~= nil, "vacuum registered the panel")
 
+-- built-in panel page on the vacuum driver (proxy 5002)
+do
+  local x = io.open(ROOT .. "/vacuum/driver.xml"):read("*a")
+  check(not x:find("<combo>", 1, true), "vacuum driver.xml is not a combo driver")
+  check(x:find('proxybindingid="5002"', 1, true) and x:find("controller://driver/dyson_robot_vacuum/index.html", 1, true), "vacuum has the panel proxy and web view")
+  check(io.open(ROOT .. "/vacuum/www/index.html") ~= nil, "vacuum carries the panel page")
+  vac.ExecuteCommand("PANEL", { action = "LOG", text = "page loaded" })
+  vac.ExecuteCommand("PANEL", { action = "GET_STATE" })
+  advance(100)
+  local js = vac._vars.PANEL_STATE or ""
+  check(js:find('"v":1', 1, true) and js:find('"battery":100', 1, true), "vacuum publishes panel state to its page variable")
+  local ok2, t2 = pcall(cjson.decode, js)
+  check(ok2 and type(t2) == "table" and t2.rooms ~= nil, "panel state is valid JSON")
+  local rep = select(1, (function() vac.ExecuteCommand("HUB_RUN_ACTION", { REQ = "x", ACTION = "vacuum_report", ARGS = "{}" }) end)())
+end
+
 -- hub actions
 local function runAction(env, id, action)
   hubInbox = {}

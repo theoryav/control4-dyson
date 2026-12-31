@@ -1,6 +1,6 @@
 # Control4 drivers for Dyson robot vacuums
 
-These drivers connect Dyson robot vacuums to a Control4 system through the MyDyson cloud, using the same account as the MyDyson app. Each robot gets a Navigator tile, keypad buttons with LEDs, programming events and commands, and on the 360 Vis Nav a "Clean <room>" button for every room on its saved map. An optional panel driver adds a touchscreen page with status and controls.
+These drivers connect Dyson robot vacuums to a Control4 system through the MyDyson cloud, using the same account as the MyDyson app. Each robot gets a Navigator tile, keypad buttons with LEDs, programming events and commands, and on the 360 Vis Nav a "Clean <room>" button for every room on its saved map. A second tile opens a touchscreen page with status and controls.
 
 > These drivers are unofficial. They are not made, endorsed or supported by Dyson or by Snap One / Control4. Dyson and the product names are trademarks of their owners. Dyson does not publish an API, and these drivers can stop working if Dyson changes its cloud or the robot firmware.
 
@@ -9,8 +9,8 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button | 2026.12.30.1 | One per robot. Navigator tile, keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.6 | Optional. A touchscreen page showing the robot's status, with Start / Pause / Dock, cleaning modes and room selection |
+| Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.7 | One per robot. Quick-tap tile and a panel tile that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.6 | Older separate panel. Not needed from Dyson Robot Vacuum 2026.12.30.7, which has the panel built in |
 
 ## Features
 
@@ -69,7 +69,7 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 3. Set **Cloud Region**, **Email** and **Password**, then run **Send Verification Code**. Type the emailed code into **Verification Code**. Check **Account Status**, **Robots Found** and **Cloud Connections**.
 4. Add one **Dyson Robot Vacuum** driver per robot to a room and pick the robot in **Dyson Robot**.
 5. To show it in Navigator, make the driver Visible in the room's Navigator settings (for example under Comfort), then refresh Navigators.
-6. Optional: add **Dyson Vacuum Panel** to a room, pick the robot in its **Dyson Robot** property (chosen automatically when there is only one), make it Visible, and refresh Navigators.
+6. For the panel page, also make **Dyson Robot Vacuum Panel** (the driver's second tile) Visible, and refresh Navigators.
 
 ## Updates
 

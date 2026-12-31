@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Robot Vacuum</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #1a1d24; --card2: #222630; --line: #2c313d;
+    --text: #f1f3f7; --dim: #8d94a5; --accent: #c9a24a; --accent-ink: #1a1408;
+    --blue: #3d8bfd; --green: #3fbf7f; --amber: #f0a830; --red: #ef5350;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px; }
+  header .title { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .model { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    background: var(--card); font-size: 13px; color: var(--dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .online .dot { background: var(--green); }
+  .battery { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .bat { width: 28px; height: 14px; border: 2px solid var(--dim); border-radius: 3px; position: relative; padding: 1px; }
+  .bat::after { content: ""; position: absolute; right: -5px; top: 3px; width: 3px; height: 4px; background: var(--dim); border-radius: 0 1px 1px 0; }
+  .bat i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 1px; transition: width .4s; }
+  .bat.low i { background: var(--red); }
+
+  main { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 0; overflow-y: auto; }
+  @media (min-width: 760px) and (orientation: landscape) {
+    main { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; }
+    .hero { min-height: calc(100vh - 190px); justify-content: center; }
+    .robot { width: 200px; height: 200px; }
+  }
+  .locked .chips, .locked .rooms { opacity: .45; pointer-events: none; }
+
+  .hero { background: var(--card); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .robot { position: relative; width: 150px; height: 150px; margin: 4px 0 14px; }
+  .robot .body { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f4b, #20232b 70%);
+    box-shadow: inset 0 0 0 3px #3b404d, 0 8px 24px rgba(0,0,0,.45); }
+  .robot .body::before { content: ""; position: absolute; left: 50%; top: 14px; width: 46px; height: 10px; margin-left: -23px; border-radius: 6px; background: #12141a; }
+  .robot .body::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    background: var(--state, var(--dim)); box-shadow: 0 0 14px var(--state, transparent); }
+  .robot .ring { position: absolute; inset: 0; border-radius: 50%; border: 4px solid transparent; }
+  .cleaning .robot .ring { border-top-color: var(--blue); border-right-color: rgba(61,139,253,.35); animation: spin 1.4s linear infinite; }
+  .paused .robot .ring { border-color: rgba(240,168,48,.5); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .state { font-size: 24px; font-weight: 600; }
+  .sub { color: var(--dim); margin-top: 6px; font-size: 14px; min-height: 18px; }
+  .fault { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(239,83,80,.15); color: #ff8a80; font-size: 14px; }
+  .has-fault .fault { display: block; }
+
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .seg { display: flex; background: var(--card); border-radius: 14px; padding: 4px; }
+  .seg button { flex: 1; padding: 11px 0; border-radius: 11px; font-size: 15px; color: var(--dim); font-weight: 600; }
+  .seg button.on { background: var(--card2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .seg button:disabled { opacity: .35; }
+  .label { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 2px 2px -4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .room { position: relative; text-align: left; padding: 14px 14px 12px; border-radius: 16px; background: var(--card); border: 2px solid transparent; min-height: 72px; }
+  .room.sel { border-color: var(--accent); background: #262219; }
+  .room .n { font-size: 16px; font-weight: 600; padding-right: 22px; }
+  .room .m { color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .room .tick { position: absolute; right: 12px; top: 13px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
+  .room.sel .tick { background: var(--accent); border-color: var(--accent); }
+  .room.sel .tick::after { content: ""; position: absolute; left: 6px; top: 2px; width: 4px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .room.active .m { color: var(--blue); }
+  .room.active::before { content: ""; position: absolute; left: 14px; bottom: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+  .room.active .m { padding-left: 12px; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .hint { color: var(--dim); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  footer { display: flex; gap: 12px; padding: 14px 20px calc(56px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--bg) 30%); }
+  .btn { flex: 1; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); flex: 2; }
+  .btn.secondary { background: var(--card2); }
+  .btn:disabled { opacity: .35; }
+  .btn svg { width: 22px; height: 22px; fill: currentColor; }
+  .busy .btn.primary { opacity: .6; }
+
+  .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+    background: #3a2224; color: #ffb4ab; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90%; transition: all .25s; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .demo { position: fixed; top: 6px; right: 8px; font-size: 11px; color: var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1 id="name">Robot vacuum</h1><div class="model" id="model">Connecting…</div></div>
+  <span class="pill" id="online"><span class="dot"></span><span id="onlineText">Offline</span></span>
+  <span class="battery"><span class="bat" id="bat"><i id="batFill"></i></span><span id="batText">--%</span></span>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="robot"><div class="ring"></div><div class="body"></div></div>
+    <div class="state" id="state">Connecting…</div>
+    <div class="sub" id="sub"></div>
+    <div class="fault" id="fault"></div>
+  </section>
+
+  <section class="controls">
+    <div class="seg" id="seg">
+      <button data-tab="home" class="on">Whole home</button>
+      <button data-tab="rooms" id="roomsTab">Rooms</button>
+    </div>
+    <div class="label" id="modeLabel">Cleaning mode</div>
+    <div class="chips" id="modes"></div>
+    <div id="roomsBox" class="hidden">
+      <div class="rooms" id="rooms"></div>
+    </div>
+    <div class="hint" id="hint"></div>
+  </section>
+</main>
+
+<footer id="footer">
+  <button class="btn secondary" id="dock"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Dock</button>
+  <button class="btn primary" id="go"><svg id="goIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="goText">Start</span></button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var HAS_C4 = typeof window.C4 !== "undefined" && window.C4 && typeof window.C4.sendCommand === "function";
+  var S = null;              // latest state from the driver
+  var tab = "home";
+  var homeMode = "";         // "" = robot default
+  var roomMode = "";         // "" = each room's setting
+  var selected = {};         // room name -> true
+  var lastSeq = -1, lastHeard = 0, busyUntil = 0, toastTimer = null, lastErr = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // ---- talking to the driver ------------------------------------------------
+  function send(obj) {
+    if (!HAS_C4) { demoCommand(obj); return; }
+    try { window.C4.sendCommand("PANEL", JSON.stringify(obj), true, true); }
+    catch (e) { console.log("sendCommand failed", e); }
+  }
+
+  // The Navigator wraps DataToUI / variable updates in its own JSON; dig out our state object.
+  function findState(x, depth) {
+    if (depth > 6 || x == null) return null;
+    if (typeof x === "string") {
+      if (x.indexOf("&quot;") >= 0) x = unescapeXml(x);
+      if (x.indexOf('"v"') === -1 && x.indexOf("PANEL") === -1 && x.indexOf("{") === -1) return null;
+      try { return findState(JSON.parse(x), depth + 1); } catch (e) {
+        var i = x.indexOf('{"v":1');
+        if (i >= 0) { try { return JSON.parse(x.slice(i, x.lastIndexOf("}") + 1)); } catch (e2) {} }
+        return null;
+      }
+    }
+    if (typeof x === "object") {
+      if (x.v === 1 && x.rooms && x.modes) return x;
+      for (var k in x) { if (Object.prototype.hasOwnProperty.call(x, k)) { var r = findState(x[k], depth + 1); if (r) return r; } }
+    }
+    return null;
+  }
+  function unescapeXml(t) {
+    return t.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
+  // report the first few raw messages to the driver, so problems show in its log
+  var reported = 0;
+  function report(kind, raw) {
+    if (reported >= 4) return;
+    reported++;
+    var t;
+    try { t = typeof raw === "string" ? raw : JSON.stringify(raw); } catch (e) { t = String(raw); }
+    send({ action: "LOG", text: kind + " #" + reported + ": " + String(t).slice(0, 700) });
+  }
+  function receive(raw, kind) {
+    report(kind || "message", raw);
+    var st = findState(raw, 0);
+    if (!st && typeof raw === "string" && raw.indexOf("&quot;") >= 0) st = findState(unescapeXml(raw), 0);
+    if (!st && raw && typeof raw === "object") {
+      try { var j = JSON.stringify(raw); if (j.indexOf("&quot;") >= 0) st = findState(unescapeXml(j), 0); } catch (e) {}
+    }
+    if (!st) return;
+    lastHeard = Date.now();
+    if (st.seq === lastSeq && S) return;
+    lastSeq = st.seq;
+    S = st;
+    busyUntil = 0;
+    render();
+  }
+  window.onDataToUi = function (r) { receive(r, "onDataToUi"); };
+  window.onVariable = function (r) { receive(r, "onVariable"); };
+  window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
+  window.onSubscribeToDataToUiError = function (m) { console.log("DataToUi subscribe error", m); send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
+  window.onSubscribeToVariableError = function (n, m) { console.log("Variable subscribe error", n, m); send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
+
+  // ---- rendering ------------------------------------------------------------
+  function render() {
+    if (!S) return;
+    $("name").textContent = S.name || "Robot vacuum";
+    $("model").textContent = S.model ? "Dyson " + S.model : "";
+    $("online").className = "pill" + (S.online ? " online" : "");
+    $("onlineText").textContent = S.online ? "Online" : "Offline";
+    var b = typeof S.battery === "number" ? S.battery : null;
+    $("batFill").style.width = (b == null ? 0 : b) + "%";
+    $("bat").className = "bat" + (b != null && b <= 20 ? " low" : "");
+    $("batText").textContent = b == null ? "--%" : b + "%";
+
+    var color = !S.online ? "#5b6170" : S.fault ? "var(--red)" : S.cleaning ? "var(--blue)" : S.paused ? "var(--amber)" : S.docked ? "var(--green)" : "#8d94a5";
+    $("hero").className = "hero" + (S.cleaning ? " cleaning" : "") + (S.paused ? " paused" : "") + (S.fault ? " has-fault" : "");
+    $("hero").style.setProperty("--state", color);
+    $("state").textContent = S.text || "";
+    var sub = [];
+    if (S.session && S.power) sub.push(S.power + " mode");
+    if (S.session && !S.wholeHome) {
+      var act = S.rooms.filter(function (r) { return r.active; }).map(function (r) { return r.name; });
+      if (act.length) sub.push(act.join(", "));
+    } else if (S.session && S.wholeHome) sub.push("Whole home");
+    if (!S.session && S.defaultPower) sub.push("Default: " + S.defaultPower);
+    $("sub").textContent = sub.join(" · ");
+    $("fault").textContent = S.faults ? "Needs attention: " + S.faults : "Needs attention";
+
+    var hasRooms = S.rooms && S.rooms.length > 0;
+    $("roomsTab").disabled = !hasRooms;
+    if (!hasRooms && tab === "rooms") tab = "home";
+    var segs = $("seg").getElementsByTagName("button");
+    for (var i = 0; i < segs.length; i++) segs[i].className = segs[i].getAttribute("data-tab") === tab ? "on" : "";
+
+    // modes
+    var html = "";
+    var cur = tab === "home" ? homeMode : roomMode;
+    var first = tab === "home" ? "Default" : "Room settings";
+    html += '<button class="chip' + (cur === "" ? " on" : "") + '" data-mode="">' + first + "</button>";
+    (S.modes || []).forEach(function (m) { html += '<button class="chip' + (cur === m ? " on" : "") + '" data-mode="' + esc(m) + '">' + esc(m) + "</button>"; });
+    $("modes").innerHTML = html;
+    $("modeLabel").textContent = tab === "home" ? "Cleaning mode" : "Cleaning mode for selected rooms";
+    document.querySelector(".controls").className = "controls" + (S.session ? " locked" : "");
+
+    // rooms
+    $("roomsBox").className = tab === "rooms" ? "" : "hidden";
+    if (tab === "rooms") {
+      html = "";
+      S.rooms.forEach(function (r) {
+        var m = r.active ? (S.cleaning ? "Cleaning" : "Queued") : (roomMode || r.mode || (r.app ? "App: " + r.app : "App setting"));
+        html += '<button class="room' + (selected[r.name] ? " sel" : "") + (r.active ? " active" : "") + '" data-room="' + esc(r.name) + '">' +
+          '<div class="n">' + esc(r.name) + '</div><div class="m">' + esc(m) + '</div><span class="tick"></span></button>';
+      });
+      $("rooms").innerHTML = html;
+    }
+
+    // buttons
+    var nSel = selectedNames().length;
+    var go = $("go"), icon = $("goIcon");
+    if (S.cleaning) { $("goText").textContent = "Pause"; icon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'; }
+    else if (S.paused) { $("goText").textContent = "Resume"; icon.innerHTML = '<path d="M8 5v14l11-7z"/>'; }
+    else {
+      icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      $("goText").textContent = tab === "rooms" ? (nSel ? "Clean " + nSel + (nSel === 1 ? " room" : " rooms") : "Select rooms") : "Start";
+    }
+    go.disabled = !S.online || (!S.cleaning && !S.paused && tab === "rooms" && nSel === 0) || (S.fault && !S.session);
+    $("dock").disabled = !S.online || (S.docked && !S.session);
+    document.body.className = Date.now() < busyUntil ? "busy" : "";
+
+    $("hint").textContent = !S.online ? "The robot is offline. It reports in when it wakes up." :
+      (tab === "rooms" && !S.session ? "Tap rooms to select them." : "");
+
+    if (S.error && S.error !== lastErr) { lastErr = S.error; toast(S.error); }
+    if (!S.error) lastErr = "";
+  }
+
+  function selectedNames() {
+    if (!S) return [];
+    return S.rooms.filter(function (r) { return selected[r.name]; }).map(function (r) { return r.name; });
+  }
+
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.className = "toast show";
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast"; }, 4000);
+  }
+
+  function busy() { busyUntil = Date.now() + 2500; render(); setTimeout(render, 2600); }
+
+  // ---- input ----------------------------------------------------------------
+  function closest(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) return el; el = el.parentNode; } return null; }
+
+  document.addEventListener("click", function (e) {
+    var el;
+    if ((el = closest(e.target, "data-tab"))) { if (!el.disabled) { tab = el.getAttribute("data-tab"); render(); } return; }
+    if ((el = closest(e.target, "data-mode"))) {
+      if (tab === "home") homeMode = el.getAttribute("data-mode"); else roomMode = el.getAttribute("data-mode");
+      render(); return;
+    }
+    if ((el = closest(e.target, "data-room"))) {
+      var n = el.getAttribute("data-room"); if (selected[n]) delete selected[n]; else selected[n] = true; render(); return;
+    }
+    if ($("go").contains(e.target)) {
+      if ($("go").disabled || !S) return;
+      if (S.cleaning) send({ action: "PAUSE" });
+      else if (S.paused) send({ action: "RESUME" });
+      else if (tab === "rooms") send({ action: "ROOMS", rooms: selectedNames().join("|"), mode: roomMode || "Room setting" });
+      else send({ action: "START", mode: homeMode });
+      busy(); return;
+    }
+    if ($("dock").contains(e.target)) { if (!$("dock").disabled) { send({ action: "DOCK" }); busy(); } return; }
+  });
+
+  // ---- start-up -------------------------------------------------------------
+  function hello() { send({ action: "GET_STATE" }); }
+  if (HAS_C4) {
+    send({ action: "LOG", text: "page loaded: " + location.href + " | " + navigator.userAgent.slice(0, 160) });
+    try { window.C4.subscribeToVariable("PANEL_STATE", true); } catch (e) { send({ action: "LOG", text: "subscribeToVariable threw: " + e }); }
+    try { window.C4.subscribeToDataToUi(true); } catch (e) { send({ action: "LOG", text: "subscribeToDataToUi threw: " + e }); }
+    hello();
+    setTimeout(function () { if (!S) hello(); }, 3000);
+    setInterval(function () { if (Date.now() - lastHeard > 60000) hello(); }, 20000);
+  } else {
+    startDemo();
+  }
+
+  // ---- demo (opened outside Control4, e.g. in a browser) --------------------
+  var demo;
+  function startDemo() {
+    var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
+    demo = { v: 1, seq: 1, name: "Downstairs Robot", model: "360 Vis Nav", online: true, state: "INACTIVE_CHARGED", text: "Docked (charged)",
+      battery: 100, power: "Auto", defaultPower: "Auto", faults: "", cleaning: false, paused: false, session: false, docked: true, fault: false, wholeHome: false,
+      modes: ["Auto", "Quick", "Quiet", "Boost"], error: "",
+      rooms: [{ name: "Kitchen", active: false, mode: "Boost", app: "Auto" }, { name: "Living Room", active: false, mode: "", app: "Quiet" },
+              { name: "Hall", active: false, mode: "", app: "Quiet" }, { name: "Dining Room", active: false, mode: "", app: "Auto" }] };
+    var q = location.hash.replace("#", "");
+    if (q === "cleaning") demoCommand({ action: "ROOMS", rooms: "Kitchen|Hall", mode: "Room setting" });
+    else if (q === "fault") { demo.fault = true; demo.faults = "23.0.3"; demo.text = "Fault (user recoverable)"; demo.docked = false; demo.battery = 15; demo.seq++; }
+    if (q === "rooms") { tab = "rooms"; selected = { "Kitchen": true, "Hall": true }; }
+    receive(JSON.stringify(demo));
+  }
+  function demoCommand(o) {
+    if (!demo) return;
+    var a = o.action;
+    if (a === "START" || a === "ROOMS") {
+      demo.cleaning = true; demo.session = true; demo.docked = false; demo.paused = false; demo.state = "FULL_CLEAN_RUNNING"; demo.text = "Cleaning";
+      demo.wholeHome = a === "START"; demo.power = (o.mode && o.mode !== "Room setting") ? o.mode : demo.defaultPower;
+      var pick = (o.rooms || "").split("|");
+      demo.rooms.forEach(function (r) { r.active = a === "ROOMS" && pick.indexOf(r.name) >= 0; });
+      demo.battery = 96;
+    } else if (a === "PAUSE") { demo.cleaning = false; demo.paused = true; demo.text = "Paused"; }
+    else if (a === "RESUME") { demo.cleaning = true; demo.paused = false; demo.text = "Cleaning"; }
+    else if (a === "DOCK") { demo.cleaning = demo.paused = demo.session = false; demo.docked = true; demo.text = "Docked (charging)";
+      demo.rooms.forEach(function (r) { r.active = false; }); }
+    demo.seq++;
+    setTimeout(function () { receive(JSON.stringify(demo)); }, 400);
+  }
+})();
+</script>
+</body>
+</html>

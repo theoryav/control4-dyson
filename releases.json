@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.7",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Dyson Robot Vacuum: panel page built in as a second tile for the same robot; no longer a combo driver. Delete the driver and add it again.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.7/dyson_robot_vacuum.c4z",
+          "sha256": "62e5ef4cb06bfda8387e73a44df3e1b96f306d4dbf31bf6cf8641fb252d18cf7"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.6",
       "status": "beta",
       "critical": false,

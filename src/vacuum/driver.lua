@@ -9,13 +9,15 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.7"
 
 require("hub_reporter")
 require("theory_updater")
 UPDATE_REPO = "theoryav/control4-dyson"
 AGENT_C4Z = "my_dyson_agent.c4z"
 PROXY = 5001
+PANEL_PROXY = 5002          -- web view panel tile (same robot)
+PANEL_URL = "controller://driver/dyson_robot_vacuum/index.html"
 BTN_CLEAN_PAUSE, BTN_DOCK, BTN_CLEAN_DOCK = 300, 301, 302
 BTN_ALL_ROOMS = 399
 ROOM_BINDING_BASE = 400   -- dynamic "Clean <room>" keypad links
@@ -632,6 +634,47 @@ end
 
 function PushPanels()
   for dev in pairs(S.panels) do PushPanel(dev) end
+  PublishPage()
+end
+
+-- built-in panel page (proxy 5002): the page reads the PANEL_STATE variable and DataToUI
+function PublishPage(json)
+  json = json or PanelJson()
+  S.pageJson = json
+  pcall(C4.SetVariable, C4, "PANEL_STATE", json)
+  pcall(C4.SendDataToUI, C4, "PANEL_STATE", { json = json })
+  local x = json:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+  pcall(C4.SendDataToUI, C4, "<panel_state>" .. x .. "</panel_state>")
+end
+
+local function PGet(t, k) return t[k] or t[k:lower()] or t[k:upper()] end
+
+-- The page sends C4.sendCommand("PANEL", '{"action":..,"mode":..,"rooms":..}', true, true)
+function PageCommand(tParams)
+  local action = PGet(tParams, "ACTION")
+  if not action then
+    for _, v in pairs(tParams) do
+      if type(v) == "string" and v:find('"action"') then
+        local ok, t = pcall(C4.JsonDecode, C4, v)
+        if ok and type(t) == "table" then tParams = t; action = PGet(t, "ACTION") end
+      end
+    end
+  end
+  action = tostring(action or ""):upper()
+  S.pageSeen = os.date("%Y-%m-%d %H:%M:%S") .. " " .. action
+  if action == "LOG" then
+    local text = tostring(PGet(tParams, "TEXT") or "")
+    S.pageLog = S.pageLog or {}
+    table.insert(S.pageLog, os.date("%H:%M:%S") .. " " .. text)
+    while #S.pageLog > 20 do table.remove(S.pageLog, 1) end
+    pcall(HubReporter.Log, "info", "Page: " .. text)
+    Dbg("Page:", text)
+    return
+  end
+  pcall(HubReporter.Log, "info", "Page command " .. action)
+  if action == "GET_STATE" or action == "" then PublishPage(); return end
+  LogCommand("Panel " .. action, tParams)
+  PanelCommand({ ACTION = action, MODE = tostring(PGet(tParams, "MODE") or ""), ROOMS = tostring(PGet(tParams, "ROOMS") or "") })
 end
 
 -- ACTION: START (MODE), PAUSE, RESUME, DOCK, TOGGLE, ROOMS (ROOMS="a|b", MODE), ALL (MODE), REFRESH
@@ -652,7 +695,7 @@ end
 ---------------------------------------------------------------------------
 -- Control4 entry points
 ---------------------------------------------------------------------------
-local function LogCommand(cmd, p)
+function LogCommand(cmd, p)
   local t = {}
   for k, v in pairs(p or {}) do
     if type(v) ~= "table" then t[#t + 1] = k .. "=" .. tostring(v) end
@@ -685,6 +728,10 @@ function ExecuteCommand(strCommand, tParams)
   elseif strCommand == "PANEL_BYE" then
     local dev = tonumber(tParams.DEVICE)
     if dev then S.panels[dev] = nil end
+    return
+  elseif strCommand == "PANEL" or strCommand == "GET_STATE" then
+    if strCommand == "GET_STATE" then tParams.ACTION = "GET_STATE" end
+    PageCommand(tParams)
     return
   elseif strCommand == "PANEL_CMD" then
     LogCommand("Panel " .. tostring(tParams.ACTION), tParams)
@@ -724,8 +771,14 @@ function GetCommandParamList(commandName, paramName)
 end
 
 local lastPress = {}
+function UIRequest(strCommand, tParams)
+  ExecuteCommand(strCommand, tParams or {})
+  return ""
+end
+
 function ReceivedFromProxy(idBinding, strCommand, tParams)
   tParams = tParams or {}
+  if idBinding == PANEL_PROXY then Dbg("Panel proxy", strCommand); return end
   LogCommand(idBinding .. ":" .. strCommand, tParams)
   if idBinding == PROXY then
     if strCommand == "SELECT" then
@@ -793,6 +846,7 @@ function OnDriverInit()
     { "STATE", "", "STRING" }, { "STATE_TEXT", "", "STRING" }, { "BATTERY_LEVEL", "0", "NUMBER" },
     { "IS_CLEANING", "0", "BOOL" }, { "IS_PAUSED", "0", "BOOL" }, { "IS_DOCKED", "0", "BOOL" },
     { "IS_ONLINE", "0", "BOOL" }, { "HAS_FAULT", "0", "BOOL" }, { "POWER_MODE", "", "STRING" },
+    { "PANEL_STATE", "{}", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end
@@ -809,6 +863,7 @@ function OnDriverLateInit()
   SetProp("Last Commands Received", "")
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })
   C4:SetTimer(3000, function() Hello() end)
+  C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
 end
@@ -836,7 +891,10 @@ function VacuumReport()
     "Rooms known: " .. rooms .. ", room buttons: " .. bindings .. ", rooms active now: " .. #active,
     "Panels linked: " .. #(function() local p = {} for id in pairs(S.panels) do p[#p + 1] = id end return p end)(),
     "Last error: " .. (Prop("Last Error") ~= "" and Prop("Last Error") or "none"),
+    "Panel page: last state " .. (S.pageJson and (#S.pageJson .. " bytes") or "none yet") .. ", last message from page " .. (S.pageSeen or "none yet"),
+    "Page log:",
   }
+  for _, l in ipairs(S.pageLog or {}) do t[#t + 1] = "  " .. l end
   return table.concat(t, "\n")
 end
 
@@ -848,6 +906,9 @@ function HubSetup()
       { id = "vacuum_report", label = "Vacuum Report", readonly = true,
         description = "Robot state, battery, faults, rooms and links to the agent and panels (serial shortened)",
         run = function() return VacuumReport() end },
+      { id = "panel_state", label = "Panel State", readonly = true,
+        description = "The JSON state last sent to the built-in panel page",
+        run = function() return S.pageJson or PanelJson() end },
     },
     state = function()
       local st = S.st or {}
