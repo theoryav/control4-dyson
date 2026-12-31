@@ -33,6 +33,12 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 
 Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
 
+### My Dyson page
+
+![My Dyson page: choosing rooms while docked, and cleaning with the status banner and timer](docs/my-dyson-page.png)
+
+The page that opens from the My Dyson tile (Dyson Vac Setup 2026.12.30.17). Left: two rooms picked for a clean while docked. Right: a clean in progress, with the status banner shown after a press, the room the robot is in, and the cleaning timer. Robot and room names are examples.
+
 ## Tested equipment
 
 Only what was confirmed on real hardware is listed here.
