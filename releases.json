@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.9",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Shorter names: Dyson Vac Setup (driver and quick-tap tile) and My Dyson (panel tile). File name unchanged; existing devices keep their names until renamed in Composer.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.9",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.9/dyson_robot_vacuum.c4z",
+          "sha256": "62ae8d2f9cc9c2497d389a3e36b5be2c93301e9e846024bd85efe8ecaa8198e4"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.8",
       "status": "beta",
       "critical": false,

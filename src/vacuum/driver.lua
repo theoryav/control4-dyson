@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.8"
+DRIVER_VERSION = "2026.12.30.9"
 
 require("hub_reporter")
 require("theory_updater")
@@ -880,7 +880,7 @@ function VacuumReport()
   for _ in pairs(S.roomBindings) do bindings = bindings + 1 end
   local sn = tostring(S.serial or "")
   local t = {
-    "Dyson Robot Vacuum " .. DRIVER_VERSION,
+    "Dyson Vac Setup " .. DRIVER_VERSION,
     "Agent device: " .. tostring(S.agent or "not found") .. ", signed in: " .. tostring(S.signedIn),
     "Robot: " .. Prop("Model") .. ", serial " .. (#sn > 4 and ("..." .. sn:sub(-4)) or (sn ~= "" and sn or "none chosen")),
     "Firmware: " .. Prop("Firmware") .. ", cloud link: " .. Prop("Cloud Connection"),
@@ -900,7 +900,7 @@ end
 
 function HubSetup()
   HubReporter.Setup({
-    name = "Dyson Robot Vacuum",
+    name = "Dyson Vac Setup",
     version = DRIVER_VERSION,
     actions = {
       { id = "vacuum_report", label = "Vacuum Report", readonly = true,

@@ -2,11 +2,11 @@
 	<copyright>Copyright 2026 THEORY. All rights reserved.</copyright>
 	<manufacturer>THEORY</manufacturer>
 	<creator>Steven Stogrin</creator>
-	<name>Dyson Robot Vacuum</name>
-	<model>Dyson Robot Vacuum</model>
+	<name>Dyson Vac Setup</name>
+	<model>Dyson Vac Setup</model>
 	<created>10/26/2026 12:00</created>
 	<modified>12/30/2026 12:00</modified>
-	<version>2026123008</version>
+	<version>2026123009</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -14,8 +14,8 @@
 	<small image_source="c4z">icons/device_sm.png</small>
 	<large image_source="c4z">icons/device_lg.png</large>
 	<proxies>
-		<proxy proxybindingid="5001" name="Dyson Robot Vacuum" primary="True" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
-		<proxy proxybindingid="5002" name="Dyson Robot Vacuum Panel" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
+		<proxy proxybindingid="5001" name="Dyson Vac Setup" primary="True" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
+		<proxy proxybindingid="5002" name="My Dyson" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
 	</proxies>
 	<capabilities>
 		<web_view_url proxybindingid="5002">controller://driver/dyson_robot_vacuum/index.html</web_view_url>
