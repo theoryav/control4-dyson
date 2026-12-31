@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.11",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Dyson tile is made Visible under Comfort in the driver's room once, when first added. Later Composer changes are kept.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.11",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.11/dyson_robot_vacuum.c4z",
+          "sha256": "a5f1faf01cb2c6ed1040e741a0d44ac94f2e52ae2dbe1b16ba6750e93860734d"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.10",
       "status": "beta",
       "critical": false,

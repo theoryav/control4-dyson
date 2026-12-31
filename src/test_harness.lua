@@ -14,6 +14,7 @@ end
 
 local devs, files = {}, {}
 local hubInbox = {}
+roomInbox = {}
 local HUB_ID = 900
 
 local function newEnv(name, dir, id, file)
@@ -53,6 +54,7 @@ local function newEnv(name, dir, id, file)
   function C4:GetProxyDevicesByName() return {} end
   function C4:SendToDevice(dev, cmd, p)
     p = p or {}
+    if dev == 50 then roomInbox[#roomInbox + 1] = { from = id, cmd = cmd, p = p }; return end
     if dev == HUB_ID then hubInbox[#hubInbox + 1] = { from = id, cmd = cmd, p = p }; return end
     local e = devs[dev]
     if e then defer(function() e.ExecuteCommand(cmd, p) end) end
@@ -61,6 +63,8 @@ local function newEnv(name, dir, id, file)
   function C4:AddDynamicBinding() end
   function C4:RemoveDynamicBinding() end
   function C4:GetBindingsByDevice() return {} end
+  function C4:GetBoundConsumerDevices(_, b) if b == 5002 then return { [tostring(id + 2)] = "My Dyson" } end return {} end
+  function C4:RoomGetId() return 50 end
   function C4:urlGet() end
   function C4:urlPost() end
   function C4:urlPut() end
@@ -195,6 +199,18 @@ do
   local ok2, t2 = pcall(cjson.decode, js)
   check(ok2 and type(t2) == "table" and t2.rooms ~= nil, "panel state is valid JSON")
   local rep = select(1, (function() vac.ExecuteCommand("HUB_RUN_ACTION", { REQ = "x", ACTION = "vacuum_report", ARGS = "{}" }) end)())
+end
+
+-- My Dyson tile shown under Comfort once
+do
+  local shown = 0
+  for _, m in ipairs(roomInbox) do
+    if m.from == 200 and m.cmd == "SET_DEVICE_HIDDEN_STATE" and m.p.IS_HIDDEN == false and m.p.DEVICE_ID == 202 then shown = shown + 1 end
+  end
+  check(shown >= 1 and vac._persist and vac._persist.PanelShown == "1", "My Dyson tile made visible under Comfort in its room")
+  roomInbox = {}
+  vac.ShowPanel.firstInit()
+  check(#roomInbox == 0, "My Dyson tile not forced visible again")
 end
 
 -- hub actions

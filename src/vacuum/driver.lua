@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.10"
+DRIVER_VERSION = "2026.12.30.11"
 
 require("hub_reporter")
 require("theory_updater")
@@ -771,6 +771,45 @@ function GetCommandParamList(commandName, paramName)
 end
 
 local lastPress = {}
+---------------------------------------------------------------------------
+-- My Dyson page tile: show it under Comfort in the driver's room, once per
+-- device. A later choice in Composer (for example hiding it) is left alone.
+---------------------------------------------------------------------------
+ShowPanel = { status = "Not run" }
+
+function ShowPanel.proxyId()
+  local id
+  pcall(function()
+    local t = C4:GetBoundConsumerDevices(0, PANEL_PROXY)
+    if type(t) == "table" then for k in pairs(t) do id = tonumber(k) break end end
+  end)
+  return id
+end
+
+function ShowPanel.run()
+  local panel = ShowPanel.proxyId()
+  local room
+  pcall(function() room = tonumber(C4:RoomGetId()) end)
+  if not panel then ShowPanel.status = "Panel tile not found"; return false end
+  if not room or room == 0 then ShowPanel.status = "Room not found"; return false end
+  for _, group in ipairs({ "COMFORT", "Comfort" }) do
+    pcall(function()
+      C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = group, DEVICE_ID = panel, IS_HIDDEN = false })
+    end)
+  end
+  ShowPanel.status = "Shown under Comfort in room " .. room .. " (once)"
+  pcall(HubReporter.Log, "info", "My Dyson tile " .. ShowPanel.status)
+  return true
+end
+
+function ShowPanel.firstInit()
+  if C4:PersistGetValue("PanelShown") == "1" then
+    ShowPanel.status = "Shown once already (left as set in Composer)"
+    return
+  end
+  if ShowPanel.run() then C4:PersistSetValue("PanelShown", "1") end
+end
+
 function UIRequest(strCommand, tParams)
   ExecuteCommand(strCommand, tParams or {})
   return ""
@@ -864,6 +903,7 @@ function OnDriverLateInit()
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })
   C4:SetTimer(3000, function() Hello() end)
   C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
+  C4:SetTimer(5000, function() ShowPanel.firstInit() end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
 end
@@ -892,6 +932,7 @@ function VacuumReport()
     "Panels linked: " .. #(function() local p = {} for id in pairs(S.panels) do p[#p + 1] = id end return p end)(),
     "Last error: " .. (Prop("Last Error") ~= "" and Prop("Last Error") or "none"),
     "Panel page: last state " .. (S.pageJson and (#S.pageJson .. " bytes") or "none yet") .. ", last message from page " .. (S.pageSeen or "none yet"),
+    "My Dyson tile: " .. tostring(ShowPanel and ShowPanel.status),
     "Page log:",
   }
   for _, l in ipairs(S.pageLog or {}) do t[#t + 1] = "  " .. l end
