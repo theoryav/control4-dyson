@@ -1,18 +1,28 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dyson Vacuum Panel</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Dyson Vacuum Panel</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
+</head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vacuum Panel</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.10</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
 <p>A Navigator button that opens a control panel for one Dyson robot vacuum, on Control4 touchscreens and in the Control4 app. It shows the robot's state, battery, cleaning mode, any fault, and which rooms are being cleaned, and lets you start a whole-home or room clean, pause, resume and send the robot to its dock.</p>
 <p>Needs My Dyson Agent and a Dyson Robot Vacuum driver (version 1.2.0 or later). The panel's tile keeps working alongside the vacuum's own quick-tap tile.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Using the panel</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <ol>
 <li>Add the Dyson Vacuum Panel driver to a room.</li>
 <li>Pick the robot in <b>Dyson Robot</b>, the same list the Dyson Robot Vacuum driver uses. With only one robot it is chosen automatically. Close and reopen Properties if the list is empty at first.</li>
 <li>Room Properties &rarr; Navigator: make the panel Visible in an experience menu (for example Comfort), then Refresh Navigators.</li>
 </ol>
 
-<h2>Using the panel</h2>
+<h2 id="s1">Using the panel</h2>
 <ul>
 <li><b>Whole home</b>: pick <i>Default</i> (the robot's default mode) or a cleaning mode, then <b>Start</b>.</li>
 <li><b>Rooms</b> (360 Vis Nav): tap rooms to select them, pick <i>Room settings</i> (each room's Room N Cleaning Mode on the vacuum driver, or the app's setting) or one mode for all of them, then <b>Clean N rooms</b>. Rooms being cleaned show <i>Cleaning</i> or <i>Queued</i>.</li>
@@ -21,19 +31,44 @@
 </ul>
 <p>Choosing a mode for a room clean changes that room's saved cleaning mode in the MyDyson app, as described in the Dyson Robot Vacuum documentation.</p>
 
-<h2>Properties</h2>
-<table><tr><th>Property</th><th>Description</th></tr>
-<tr><td>Dyson Robot</td><td>The robot this panel shows and controls, by its name in the MyDyson app.</td></tr>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">Panel</td></tr>
+<tr><td class="n"><b>Dyson Robot</b></td><td>List</td><td></td><td>The robot this panel shows and controls, by its name in the MyDyson app.</td></tr>
+<tr><td class="n"><b>Status</b></td><td>Read-only</td><td></td><td>Read-only robot state as the panel last received it.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Vacuums Found</b></td><td>Read-only</td><td></td><td>Read-only: how many vacuum drivers were found, and how (by driver file name, or from My Dyson Agent).</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
+</table>
 
-<tr><td>Status</td><td>Read-only robot state as the panel last received it.</td></tr>
-<tr><td>Vacuums Found</td><td>Read-only: how many vacuum drivers were found, and how (by driver file name, or from My Dyson Agent).</td></tr>
-<tr><td>Debug Mode</td><td>Off by default (debug output slows the controller). When turned On it switches itself back Off after 10 minutes, including after a controller restart.</td></tr>
-<tr><td colspan="2"><b>Updates</b></td></tr><tr><td>Current Version</td><td>Version installed.</td></tr><tr><td>Server Version</td><td>Newest stable version on GitHub (theoryav/control4-dyson).</td></tr><tr><td>Available Versions</td><td>Every newer version, with its status (beta, stable...). Pick one and run Install Selected Version.</td></tr><tr><td>Automatic Updates</td><td>Off by default. When On, installs a stable release after it has been stable for Stable Days (critical releases at once), between 2 and 5 AM.</td></tr><tr><td>Stable Days</td><td>Days a release must be stable before it installs automatically (default 7).</td></tr><tr><td>Update Status</td><td>Result of the last check or install.</td></tr></table>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Refresh</b></td><td>Finds the vacuum driver again and redraws the page.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
+</table>
 
-<h2>Connections</h2>
-<table><tr><th>ID</th><th>Name</th><th>Use</th></tr><tr><td>5001</td><td>UIBUTTON</td><td>Navigator button with web view (UI Button proxy).</td></tr></table>
+<h2 id="programming">Programming</h2>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>PANEL_STATE</b></td><td>Page state (JSON) for the panel page. Not meant for programming.</td></tr>
+</table>
 
-<h2>Troubleshooting</h2>
+<h2 id="connections">Connections</h2>
+<table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
+<tr><td class="n">5001</td><td><b>UIBUTTON</b></td><td>Proxy (UIBUTTON)</td><td>The panel page and tile on Navigators.</td></tr>
+</table>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li><b>No vacuum in the list</b>: wait a few seconds, run the Refresh action, then close and reopen the driver's properties (Composer only re-reads a list when properties are opened). Check Vacuums Found. As a last resort enter the vacuum driver's device ID in Vacuum Device ID.</li>
 <li><b>Panel stays on "Connecting"</b>: check Status in Composer. If Status is correct, the page is not receiving updates; on a touchscreen, tap the panel header four times to open the web view console and send what it shows.</li>
@@ -41,15 +76,31 @@
 <li>Opening www/index.html in a desktop browser shows a preview with sample data (add #rooms, #cleaning or #fault to the address).</li>
 </ul>
 
-<h2>Technical reference</h2>
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-dyson">github.com/theoryav/control4-dyson</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Panel Report, Panel State.</p>
+
+<h2 id="technical">Technical reference</h2>
 <ul>
 <li>The page uses the UI Button JavaScript API: it subscribes to the driver variable <code>PANEL_STATE</code> and to DataToUI, and sends <code>C4.sendCommand("PANEL", '{"action":...}', true, true)</code>.</li>
 <li>Actions: START (mode), ROOMS (rooms separated by |, mode), PAUSE, RESUME, DOCK, GET_STATE.</li>
 <li>The vacuum driver pushes a JSON state to the panel on every change (PANEL_HELLO / PANEL_STATE / PANEL_CMD).</li>
 </ul>
 
-<h2>Actions</h2><p>Refresh (finds vacuums again and resends the page address), Check for Updates, Install Selected Version, Update to Latest Stable.</p>
-<h2>Driver Hub</h2><p>If the Driver Hub agent is installed, this driver registers with it and sends its log lines and reports while the hub's server is on, so an AI assistant can read them. Read-only report actions: Panel Report, Panel State. Serial numbers are shortened and no passwords or tokens are sent. Without a hub nothing is sent.</p>
-<h2>Version history</h2>
-<table><tr><th>Version</th><th>Changes</th></tr><tr><td>2026.12.30.10 (driver.xml version 2026123010)</td><td>The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.</td></tr><tr><td>2026.12.30.8 (driver.xml version 2026123008)</td><td>The panel page reads variable updates that arrive as name and value (as on the Control4 app for Android). Use Update Driver.</td></tr><tr><td>2026.12.30.6 (driver.xml version 2026123006)</td><td>The robot is picked by name in Dyson Robot, the same way as on the Dyson Robot Vacuum driver; Vacuum and Vacuum Device ID removed. Use Update Driver.</td></tr><tr><td>2026.12.30.5 (driver.xml version 2026123005)</td><td>The page also accepts state delivered as XML, reports what it receives to the driver log (Driver Hub Panel Report), and leaves room for the phone navigation bar. Use Update Driver.</td></tr><tr><td>2026.12.30.4 (driver.xml version 2026123004)</td><td>The panel is now a standalone UI Button device, so its tile can be made Visible in a room&rsquo;s Navigator settings and opens the page. Delete the panel and add it again: Update Driver cannot add the tile to a panel that is already in the project.</td></tr><tr><td>2026.12.30.3 (driver.xml version 2026123003)</td><td>Fixes a newly added panel stopping during startup, which left Status and Vacuums Found blank and never looked for vacuums. Pick the vacuum in the Vacuum property after updating.</td></tr><tr><td>2026.12.30.2 (driver.xml version 2026123002)</td><td>The vacuum is now picked from Composer&rsquo;s own device list (Vacuum property), so it no longer depends on the panel finding vacuums itself. Pick the vacuum again after updating.</td></tr><tr><td>2026.12.30.1 (driver.xml version 2026123001)</td><td>Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.</td></tr><tr><td>1.0.1 (driver.xml version 2)</td><td>Finds vacuums through My Dyson Agent as well as by file name; Vacuum Device ID and Vacuums Found properties.</td></tr><tr><td>1.0.0 (driver.xml version 1)</td><td>First release.</td></tr></table>
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.30.10</td><td>The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.8</td><td>The panel page reads variable updates that arrive as name and value (as on the Control4 app for Android). Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.6</td><td>The robot is picked by name in Dyson Robot, the same way as on the Dyson Robot Vacuum driver; Vacuum and Vacuum Device ID removed. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.5</td><td>The page also accepts state delivered as XML, reports what it receives to the driver log (Driver Hub Panel Report), and leaves room for the phone navigation bar. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.4</td><td>The panel is now a standalone UI Button device, so its tile can be made Visible in a room&rsquo;s Navigator settings and opens the page. Delete the panel and add it again: Update Driver cannot add the tile to a panel that is already in the project.</td></tr>
+<tr><td class="n">2026.12.30.3</td><td>Fixes a newly added panel stopping during startup, which left Status and Vacuums Found blank and never looked for vacuums. Pick the vacuum in the Vacuum property after updating.</td></tr>
+<tr><td class="n">2026.12.30.2</td><td>The vacuum is now picked from Composer&rsquo;s own device list (Vacuum property), so it no longer depends on the panel finding vacuums itself. Pick the vacuum again after updating.</td></tr>
+<tr><td class="n">2026.12.30.1</td><td>Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.</td></tr>
+<tr><td class="n">1.0.1</td><td>Finds vacuums through My Dyson Agent as well as by file name; Vacuum Device ID and Vacuums Found properties.</td></tr>
+<tr><td class="n">1.0.0</td><td>First release.</td></tr>
+</table>
 </body></html>

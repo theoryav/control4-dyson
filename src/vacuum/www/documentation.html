@@ -1,10 +1,20 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dyson Vac Setup</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Dyson Vac Setup</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
+</head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vac Setup</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
 <p>Controls one Dyson robot vacuum (360 Eye, 360 Heurist or 360 Vis Nav) through the <b>My Dyson Agent</b>. Gives you a Navigator button with live state icons, keypad buttons with LEDs, programming commands, events and variables.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <ol>
 <li>Set up the My Dyson Agent first and sign in.</li>
 <li>Add this driver to the room the robot lives in (one driver per robot).</li>
@@ -12,51 +22,128 @@
 <li>To show it in Navigator: room Properties &rarr; Navigator, make the driver Visible in the experience menu you want (for example Comfort), then Refresh Navigators.</li>
 </ol>
 
-<h2>Navigator</h2>
-<h2>Panel</h2><p>The driver adds a second tile, <b>My Dyson</b>, that opens a page with the robot&rsquo;s status, Start / Pause / Dock, cleaning modes and room selection. It uses the same robot as this driver, so there is nothing else to set up. When the driver is added it makes this tile Visible under Comfort in its own room, once; after that it stays as set in the room&rsquo;s Navigator settings. Refresh Navigators to see it. The separate Dyson Vacuum Panel driver is no longer needed.</p>
+<h2 id="s1">Navigator tiles</h2>
+<p>The driver's own tile shows the robot's state. It also adds a second tile, <b>My Dyson</b>, that opens a page with the robot&rsquo;s status, Start / Pause / Dock, cleaning modes and room selection. It uses the same robot as this driver, so there is nothing else to set up. When the driver is added it makes this tile Visible under Comfort in its own room, once; after that it stays as set in the room&rsquo;s Navigator settings. Refresh Navigators to see it. The separate Dyson Vacuum Panel driver is no longer needed.</p>
 <p>The icon shows Docked, Cleaning, Paused, Idle (off dock), Fault or Offline, with battery level in the description. Tapping it follows <b>Navigator Tap Action</b>: Clean / Pause (start, pause or resume), Clean / Dock (start, or send home if a clean is running), or None.</p>
 
-<h2>Properties</h2>
-<table><tr><th>Property</th><th>Description</th></tr>
-<tr><td colspan="2"><b>Robot</b></td></tr>
-<tr><td>Dyson Robot</td><td>Robot on the MyDyson account that this driver controls.</td></tr><tr><td>Robot Picture</td><td>Match Model (default): the My Dyson page and both tiles show a drawing of the robot model (360 Vis Nav so far; other models use the generic robot). Generic: the round robot.</td></tr>
-<tr><td>Status, Robot Name, Model, Serial Number, Firmware, Bridge, Cloud Connection</td><td>Read-only information.</td></tr>
-<tr><td colspan="2"><b>Current State</b></td></tr>
-<tr><td>State, Battery, Cleaning Power, Faults</td><td>Live status reported by the robot.</td></tr>
-<tr><td colspan="2"><b>Settings</b></td></tr>
-<tr><td>Default Power Mode</td><td>Robot's default suction: 360 Eye Quiet/Max; 360 Heurist Quiet/High/Max; 360 Vis Nav Auto/Quick/Quiet/Boost. Changing it updates the robot (same as the MyDyson app).</td></tr>
-<tr><td>Navigator Tap Action</td><td>What a Navigator tap does (see above).</td></tr>
-<tr><td>Low Battery Level</td><td>Battery % at which the Battery Low event fires (5-50, default 20).</td></tr>
-<tr><td colspan="2"><b>Rooms (360 Vis Nav)</b></td></tr>
-<tr><td>Rooms on Map</td><td>Rooms (zones) on the robot's most recently used saved map.</td></tr>
-<tr><td>Room To Clean</td><td>Room used by the <i>Clean Selected Room</i> action.</td></tr>
-<tr><td>Clean All Rooms Mode</td><td>Used by the Clean All Rooms button and action. <i>Robot default</i>: whole-home clean with the robot's default mode. <i>Each room's mode</i>: cleans every room on the map, each in its own Room N Cleaning Mode. Auto / Quick / Quiet / Boost: whole-home clean in that mode (360 Vis Nav). High / Max: for the 360 Heurist and 360 Eye, which change their default power and then start.</td></tr>
-<tr><td>Room 1-16</td><td>Room name, with the cleaning mode currently saved for it in the MyDyson app. Unused slots are hidden.</td></tr>
-<tr><td>Room 1-16 Cleaning Mode</td><td>Mode used when this room is cleaned from Control4. <i>App setting</i> leaves the room as set in the MyDyson app. Auto, Quick, Quiet or Boost is written to the room's setting in the Dyson cloud just before the clean starts, so the MyDyson app shows the same mode afterwards.</td></tr>
-<tr><td colspan="2"><b>Keypad Buttons</b></td></tr>
-<tr><td>LED On Color / LED Off Color</td><td>Keypad LED colours for linked buttons.</td></tr>
-<tr><td>Flash LED On Fault</td><td>Yes: the Clean / Pause and Clean / Dock LEDs flash while the robot has a fault.</td></tr>
-<tr><td colspan="2"><b>Diagnostics</b></td></tr>
-<tr><td>Debug Mode</td><td>Off by default (debug output slows the controller). When turned On it switches itself back Off after 10 minutes, including after a controller restart.</td></tr>
-<tr><td>Last Commands Received, Last Error</td><td>Read-only diagnostics.</td></tr><tr><td colspan="2"><b>Updates</b></td></tr><tr><td>Current Version</td><td>Version installed.</td></tr><tr><td>Server Version</td><td>Newest stable version on GitHub (theoryav/control4-dyson).</td></tr><tr><td>Available Versions</td><td>Every newer version, with its status (beta, stable...). Pick one and run Install Selected Version.</td></tr><tr><td>Automatic Updates</td><td>Off by default. When On, installs a stable release after it has been stable for Stable Days (critical releases at once), between 2 and 5 AM.</td></tr><tr><td>Stable Days</td><td>Days a release must be stable before it installs automatically (default 7).</td></tr><tr><td>Update Status</td><td>Result of the last check or install.</td></tr></table>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">Robot</td></tr>
+<tr><td class="n"><b>Dyson Robot</b></td><td>List</td><td></td><td>Robot on the MyDyson account that this driver controls.</td></tr>
+<tr><td class="n"><b>Status</b></td><td>Read-only</td><td></td><td>Connection state, or the last error.</td></tr>
+<tr><td class="n"><b>Robot Name</b></td><td>Read-only</td><td></td><td>Name of the robot in the MyDyson app.</td></tr>
+<tr><td class="n"><b>Model</b></td><td>Read-only</td><td></td><td>Robot model.</td></tr>
+<tr><td class="n"><b>Serial Number</b></td><td>Read-only</td><td></td><td>Serial number (shortened in reports).</td></tr>
+<tr><td class="n"><b>Firmware</b></td><td>Read-only</td><td></td><td>Firmware version the robot reports.</td></tr>
+<tr><td class="n"><b>Bridge</b></td><td>Read-only</td><td></td><td>The My Dyson Agent this driver found, or a note to add one.</td></tr>
+<tr><td class="n"><b>Cloud Connection</b></td><td>Read-only</td><td></td><td>State of the robot's live connection through the agent.</td></tr>
+<tr class="grp"><td colspan="4">Current State</td></tr>
+<tr><td class="n"><b>State</b></td><td>Read-only</td><td></td><td>What the robot is doing: docked, charging, cleaning, paused, returning, idle, fault or offline.</td></tr>
+<tr><td class="n"><b>Battery</b></td><td>Read-only</td><td></td><td>Battery level in percent.</td></tr>
+<tr><td class="n"><b>Cleaning Power</b></td><td>Read-only</td><td></td><td>Suction mode in use.</td></tr>
+<tr><td class="n"><b>Faults</b></td><td>Read-only</td><td></td><td>Active faults, or None.</td></tr>
+<tr class="grp"><td colspan="4">Settings</td></tr>
+<tr><td class="n"><b>Default Power Mode</b></td><td>List</td><td></td><td>Robot's default suction: 360 Eye Quiet/Max; 360 Heurist Quiet/High/Max; 360 Vis Nav Auto/Quick/Quiet/Boost. Changing it updates the robot (same as the MyDyson app).</td></tr>
+<tr><td class="n"><b>Robot Picture</b></td><td>Match Model / Generic</td><td>Match Model</td><td>Match Model (default): the My Dyson page and both tiles show a drawing of the robot model (360 Vis Nav so far; other models use the generic robot). Generic: the round robot.</td></tr>
+<tr><td class="n"><b>Navigator Tap Action</b></td><td>Clean / Pause / Clean / Dock / None</td><td>Clean / Pause</td><td>What a Navigator tap does (see above).</td></tr>
+<tr><td class="n"><b>Low Battery Level</b></td><td>5 to 50</td><td>20</td><td>Battery % at which the Battery Low event fires (5-50, default 20).</td></tr>
+<tr class="grp"><td colspan="4">Rooms (360 Vis Nav)</td></tr>
+<tr><td class="n"><b>Rooms on Map</b></td><td>Read-only</td><td></td><td>Rooms (zones) on the robot's most recently used saved map.</td></tr>
+<tr><td class="n"><b>Room To Clean</b></td><td>List</td><td></td><td>Room used by the <i>Clean Selected Room</i> action.</td></tr>
+<tr><td class="n"><b>Clean All Rooms Mode</b></td><td>Robot default / Each room's mode / Auto / Quick / Quiet / Boost / High / Max</td><td>Robot default</td><td>Used by the Clean All Rooms button and action. <i>Robot default</i>: whole-home clean with the robot's default mode. <i>Each room's mode</i>: cleans every room on the map, each in its own Room N Cleaning Mode. Auto / Quick / Quiet / Boost: whole-home clean in that mode (360 Vis Nav). High / Max: for the 360 Heurist and 360 Eye, which change their default power and then start.</td></tr>
+<tr><td class="n"><b>Room 1 to 16</b></td><td>Read-only</td><td></td><td>Room name on the map, with the cleaning mode saved for it in the MyDyson app. Unused slots are hidden.</td></tr>
+<tr><td class="n"><b>Room 1 to 16 Cleaning Mode</b></td><td>App setting / Auto / Quick / Quiet / Boost</td><td>App setting</td><td>Mode used when this room is cleaned from Control4. <i>App setting</i> leaves the room as set in the MyDyson app. Auto, Quick, Quiet or Boost is written to the room's setting in the Dyson cloud just before the clean starts, so the app shows the same mode afterwards.</td></tr>
+<tr class="grp"><td colspan="4">Keypad Buttons</td></tr>
+<tr><td class="n"><b>LED On Color</b></td><td>Color</td><td>0,0,255</td><td>Keypad LED color when a linked button's LED is lit.</td></tr>
+<tr><td class="n"><b>LED Off Color</b></td><td>Color</td><td>0,0,0</td><td>Keypad LED color when it is not lit.</td></tr>
+<tr><td class="n"><b>Flash LED On Fault</b></td><td>Yes / No</td><td>Yes</td><td>Yes: the Clean / Pause and Clean / Dock LEDs flash while the robot has a fault.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr><td class="n"><b>Last Commands Received</b></td><td>Read-only</td><td></td><td>The last commands this driver received, newest first. For troubleshooting.</td></tr>
+<tr><td class="n"><b>Last Error</b></td><td>Read-only</td><td></td><td>Last error message.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
+</table>
 
-<h2>Connections</h2>
-<table><tr><th>ID</th><th>Name</th><th>Use</th></tr>
-<tr><td>5001</td><td>UIBUTTON</td><td>Navigator button (UI Button proxy).</td></tr>
-<tr><td>300</td><td>Clean / Pause Button</td><td>Keypad link. Starts, pauses or resumes. LED on while cleaning.</td></tr>
-<tr><td>301</td><td>Return to Dock Button</td><td>Keypad link. Sends the robot home. LED on while docked.</td></tr>
-<tr><td>302</td><td>Clean / Dock Button</td><td>Keypad link. Starts, or sends home if a clean is in progress. LED on during a clean (including paused or recharging).</td></tr>
-<tr><td>399</td><td>Clean All Rooms Button</td><td>Keypad link. Cleans everywhere using Clean All Rooms Mode; pressing it during that clean sends the robot home. LED on during a whole-home clean.</td></tr>
-<tr><td>400+</td><td>Clean &lt;room&gt;</td><td>One keypad link per room, added automatically when the map is read (360 Vis Nav). Cleans that room in its Room N Cleaning Mode; pressing it while that room is queued or being cleaned sends the robot home. LED on while the room is queued or being cleaned. Links stay put if a room disappears from the map; use the <i>Remove Unused Room Buttons</i> action to delete them.</td></tr></table>
-<p>Set the keypad button's LED behaviour to <b>Follow Connection</b>.</p>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Start Cleaning</b></td><td>Starts a whole-home clean.</td></tr>
+<tr><td class="n"><b>Pause</b></td><td>Pauses the clean.</td></tr>
+<tr><td class="n"><b>Resume</b></td><td>Resumes a paused clean.</td></tr>
+<tr><td class="n"><b>Return to Dock</b></td><td>Sends the robot home.</td></tr>
+<tr><td class="n"><b>Clean Selected Room</b></td><td>Cleans the room picked in Room To Clean, in its Room N Cleaning Mode.</td></tr>
+<tr><td class="n"><b>Clean All Rooms</b></td><td>Cleans everywhere using Clean All Rooms Mode.</td></tr>
+<tr><td class="n"><b>Remove Unused Room Buttons</b></td><td>Deletes the keypad room links for rooms that are no longer on the map.</td></tr>
+<tr><td class="n"><b>Refresh Status</b></td><td>Asks the robot for its full status and reads the map again.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
+</table>
 
-<h2>Programming</h2>
-<p><b>Commands:</b> Start Cleaning, Pause, Resume, Return to Dock, Clean / Pause Toggle, Clean / Dock Toggle, Clean Room (pick a room and mode), Clean Rooms (room names separated by commas, e.g. <code>Kitchen, Hall</code>, and a mode), Clean All Rooms (mode), Set Power Mode, Refresh Status. For room commands, Mode <i>Room setting</i> uses each room's Room N Cleaning Mode, <i>App setting</i> leaves the app's room settings alone, and Auto/Quick/Quiet/Boost applies that mode to every room in the command.</p>
-<p><b>Actions:</b> Start Cleaning, Pause, Resume, Return to Dock, Clean Selected Room, Clean All Rooms, Remove Unused Room Buttons, Refresh Status, Check for Updates, Install Selected Version, Update to Latest Stable.</p>
-<p><b>Events:</b> Cleaning Started, Cleaning Paused, Cleaning Resumed, Cleaning Finished, Cleaning Stopped, Needs Charge, Docked, Fault, Fault Cleared, Battery Low, Went Offline, Came Online, Command Failed.</p>
-<p><b>Variables:</b> STATE (Dyson state code), STATE_TEXT, BATTERY_LEVEL, IS_CLEANING, IS_PAUSED, IS_DOCKED, IS_ONLINE, HAS_FAULT, POWER_MODE. Use them as conditionals, for example &ldquo;If IS_DOCKED is true&rdquo;.</p>
+<h2 id="programming">Programming</h2>
+<h3>Commands</h3>
+<table><tr><th>Command</th><th>Parameters</th><th>What it does</th></tr>
+<tr><td class="n"><b>Start Cleaning</b></td><td>&mdash;</td><td>Starts a whole-home clean.</td></tr>
+<tr><td class="n"><b>Pause</b></td><td>&mdash;</td><td>Pauses the clean.</td></tr>
+<tr><td class="n"><b>Resume</b></td><td>&mdash;</td><td>Resumes a paused clean.</td></tr>
+<tr><td class="n"><b>Return to Dock</b></td><td>&mdash;</td><td>Sends the robot home.</td></tr>
+<tr><td class="n"><b>Clean / Pause Toggle</b></td><td>&mdash;</td><td>Starts, pauses or resumes, depending on what the robot is doing.</td></tr>
+<tr><td class="n"><b>Clean / Dock Toggle</b></td><td>&mdash;</td><td>Starts a clean, or sends the robot home if a clean is running.</td></tr>
+<tr><td class="n"><b>Clean Room</b></td><td><b>Room</b>: list<br><b>Mode</b>: Room setting / App setting / Auto / Quick / Quiet / Boost</td><td>Cleans one room. Mode <i>Room setting</i> uses the room's Room N Cleaning Mode, <i>App setting</i> leaves the app's room setting alone, and Auto, Quick, Quiet or Boost uses that mode.</td></tr>
+<tr><td class="n"><b>Clean Rooms</b></td><td><b>Room Names</b>: text<br><b>Mode</b>: Room setting / App setting / Auto / Quick / Quiet / Boost</td><td>Cleans several rooms, named and separated by commas (for example <code>Kitchen, Hall</code>), with a mode as in Clean Room.</td></tr>
+<tr><td class="n"><b>Clean All Rooms</b></td><td><b>Mode</b>: Default setting / Each room's mode / Auto / Quick / Quiet / Boost / High / Max</td><td>Cleans everywhere in the chosen mode.</td></tr>
+<tr><td class="n"><b>Set Power Mode</b></td><td><b>Mode</b>: Auto / Quick / Quiet / Boost / High / Max</td><td>Sets the robot's default suction mode.</td></tr>
+<tr><td class="n"><b>Refresh Status</b></td><td>&mdash;</td><td>Asks the robot for its full status.</td></tr>
+</table>
+<h3>Events</h3>
+<table><tr><th>Event</th><th>When it fires</th></tr>
+<tr><td class="n"><b>Cleaning Started</b></td><td>A clean starts.</td></tr>
+<tr><td class="n"><b>Cleaning Paused</b></td><td>The clean is paused.</td></tr>
+<tr><td class="n"><b>Cleaning Resumed</b></td><td>A paused clean carries on.</td></tr>
+<tr><td class="n"><b>Cleaning Finished</b></td><td>A clean (or mapping run) finishes.</td></tr>
+<tr><td class="n"><b>Cleaning Stopped</b></td><td>A clean is cancelled or abandoned before it finishes.</td></tr>
+<tr><td class="n"><b>Needs Charge</b></td><td>The robot stops mid-clean to recharge.</td></tr>
+<tr><td class="n"><b>Docked</b></td><td>The robot arrives on its dock.</td></tr>
+<tr><td class="n"><b>Fault</b></td><td>The robot reports a fault.</td></tr>
+<tr><td class="n"><b>Fault Cleared</b></td><td>The fault is cleared.</td></tr>
+<tr><td class="n"><b>Battery Low</b></td><td>The battery falls to Low Battery Level.</td></tr>
+<tr><td class="n"><b>Went Offline</b></td><td>The robot drops off the Dyson cloud.</td></tr>
+<tr><td class="n"><b>Came Online</b></td><td>The robot connects to the Dyson cloud.</td></tr>
+<tr><td class="n"><b>Command Failed</b></td><td>A command could not be sent or the robot refused it. Last Error says why.</td></tr>
+</table>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>STATE</b></td><td>Dyson's own state code, for example FULL_CLEAN_RUNNING.</td></tr>
+<tr><td class="n"><b>STATE_TEXT</b></td><td>State in words, as in State.</td></tr>
+<tr><td class="n"><b>BATTERY_LEVEL</b></td><td>Battery level in percent.</td></tr>
+<tr><td class="n"><b>IS_CLEANING</b></td><td>True while cleaning (not while paused).</td></tr>
+<tr><td class="n"><b>IS_PAUSED</b></td><td>True while the clean is paused.</td></tr>
+<tr><td class="n"><b>IS_DOCKED</b></td><td>True while the robot is on its dock.</td></tr>
+<tr><td class="n"><b>IS_ONLINE</b></td><td>True while the robot is connected.</td></tr>
+<tr><td class="n"><b>HAS_FAULT</b></td><td>True while the robot has a fault.</td></tr>
+<tr><td class="n"><b>POWER_MODE</b></td><td>Suction mode in use.</td></tr>
+<tr><td class="n"><b>PANEL_STATE</b></td><td>Page state (JSON) for the My Dyson page. Not meant for programming.</td></tr>
+</table>
 
-<h2>Troubleshooting</h2>
+<h2 id="connections">Connections</h2>
+<table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
+<tr><td class="n">5001</td><td><b>UIBUTTON</b></td><td>Proxy (UIBUTTON)</td><td>The robot's own tile on Navigators.</td></tr>
+<tr><td class="n">5002</td><td><b>UIBUTTON PANEL</b></td><td>Proxy (UIBUTTON)</td><td>The My Dyson page and tile.</td></tr>
+<tr><td class="n">300</td><td><b>Clean / Pause Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: starts, pauses or resumes. LED on while cleaning.</td></tr>
+<tr><td class="n">301</td><td><b>Return to Dock Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: sends the robot home. LED on while docked.</td></tr>
+<tr><td class="n">302</td><td><b>Clean / Dock Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: starts, or sends home if a clean is running. LED on during a clean, including paused or recharging.</td></tr>
+<tr><td class="n">399</td><td><b>Clean All Rooms Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: cleans everywhere using Clean All Rooms Mode; a press during that clean sends the robot home. LED on during a whole-home clean.</td></tr>
+</table>
+<p><b>Clean &lt;room&gt;</b> (400 and up): one keypad link per room, added automatically when the map is read (360 Vis Nav). It cleans that room in its Room N Cleaning Mode; a press while that room is queued or being cleaned sends the robot home. The LED is on while the room is queued or being cleaned. Links stay if a room disappears from the map; run <b>Remove Unused Room Buttons</b> to delete them.</p>
+<p>Set the keypad button's LED behavior to Follow Connection.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li><b>My Dyson Agent not found</b>: add the agent, then run Refresh Status.</li>
 <li><b>No robots / Sign in on the My Dyson Agent</b>: finish sign-in on the agent.</li>
@@ -65,7 +152,33 @@
 <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
 </ul>
 
-<h2>Driver Hub</h2><p>If the Driver Hub agent is installed, this driver registers with it and sends its log lines and reports while the hub's server is on, so an AI assistant can read them. Read-only report actions: Vacuum Report. Serial numbers are shortened and no passwords or tokens are sent. Without a hub nothing is sent.</p>
-<h2>Version history</h2>
-<table><tr><th>Version</th><th>Changes</th></tr><tr><td>2026.12.31.1 (driver.xml version 2026123101)</td><td>New Robot Picture property: Match Model (default) shows a drawing of the robot model on the My Dyson page and both tiles, in every state; Generic keeps the round robot. Drawn so far: 360 Vis Nav; other models use the generic robot. Generic tile icons redrawn in the same line style. Use Update Driver.</td></tr><tr><td>2026.12.30.17 (driver.xml version 2026123017)</td><td>The My Dyson tile now shows the robot&rsquo;s state like the Dyson Vac Setup tile: docked, charging, cleaning, returning to dock, paused, idle, needs attention and offline (charging and returning icons are new on both tiles). Use Update Driver.</td></tr><tr><td>2026.12.30.16 (driver.xml version 2026123016)</td><td>My Dyson page: a large status banner over the robot picture shows Sending (blue), Sent (green, clears after 5 seconds) or the reason it failed (red, stays until OK or the next press). A cleaning timer shows during a clean, taken from the robot and held while paused or recharging. Needs My Dyson Agent 2026.12.30.5. Use Update Driver.</td></tr><tr><td>2026.12.30.15 (driver.xml version 2026123015)</td><td>The My Dyson page shows the room the robot is in during a clean (for example "Whole home · now in Kitchen"). Needs My Dyson Agent 2026.12.30.4. Use Update Driver.</td></tr><tr><td>2026.12.30.14 (driver.xml version 2026123014)</td><td>Released with My Dyson Agent 2026.12.30.3. No change to this driver except the version.</td></tr><tr><td>2026.12.30.13 (driver.xml version 2026123013)</td><td>The My Dyson page shows Sending&hellip; on every press, then the answer: sent to the robot, or why not. Needs My Dyson Agent 2026.12.30.2. Use Update Driver.</td></tr><tr><td>2026.12.30.12 (driver.xml version 2026123012)</td><td>Fixes making the My Dyson tile Visible under Comfort (it runs once more on this update). Use Update Driver, then refresh Navigators.</td></tr><tr><td>2026.12.30.11 (driver.xml version 2026123011)</td><td>The My Dyson tile is made Visible under Comfort in the driver&rsquo;s room once, when the driver is first added (or first updated to this version). A later change in Composer is kept.</td></tr><tr><td>2026.12.30.10 (driver.xml version 2026123010)</td><td>The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.</td></tr><tr><td>2026.12.30.9 (driver.xml version 2026123009)</td><td>Shorter names: the driver and its quick-tap tile are now Dyson Vac Setup, and the panel tile is My Dyson. The file name is unchanged. Devices already in a project keep their old names until renamed in Composer.</td></tr><tr><td>2026.12.30.8 (driver.xml version 2026123008)</td><td>The panel page reads variable updates that arrive as name and value (as on the Control4 app for Android). Use Update Driver.</td></tr><tr><td>2026.12.30.7 (driver.xml version 2026123007)</td><td>The panel page is built in: a second tile, Dyson Robot Vacuum Panel, for the same robot. No longer a combo driver, so both tiles can be shown in Navigator. Delete the driver and add it again (new tile); redo its bindings and programming.</td></tr><tr><td>2026.12.30.1 (driver.xml version 2026123001)</td><td>Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.</td></tr><tr><td>1.2.2 (driver.xml version 6)</td><td>Navigator tile icons listed in driver.xml; Composer device icons. Use Update Driver.</td></tr><tr><td>1.2.1 (driver.xml version 5)</td><td>Debug Mode turns itself Off after 10 minutes. Use Update Driver.</td></tr><tr><td>1.2.0 (driver.xml version 4)</td><td>Feeds the Dyson Vacuum Panel web view. Use Update Driver.</td></tr><tr><td>1.1.0 (driver.xml version 3)</td><td>Rooms: keypad link per room plus Clean All Rooms, per-room cleaning modes, Clean Room / Clean Rooms / Clean All Rooms commands with a mode. Zone commands renamed to Room. Delete and re-add the driver (new connection 399).</td></tr><tr><td>1.0.1 (driver.xml version 2)</td><td>Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).</td></tr><tr><td>1.0.0 (driver.xml version 1)</td><td>First release.</td></tr></table>
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-dyson">github.com/theoryav/control4-dyson</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Vacuum Report, Panel State.</p>
+
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.31.1</td><td>New Robot Picture property: Match Model (default) shows a drawing of the robot model on the My Dyson page and both tiles, in every state; Generic keeps the round robot. Drawn so far: 360 Vis Nav; other models use the generic robot. Generic tile icons redrawn in the same line style. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.17</td><td>The My Dyson tile now shows the robot&rsquo;s state like the Dyson Vac Setup tile: docked, charging, cleaning, returning to dock, paused, idle, needs attention and offline (charging and returning icons are new on both tiles). Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.16</td><td>My Dyson page: a large status banner over the robot picture shows Sending (blue), Sent (green, clears after 5 seconds) or the reason it failed (red, stays until OK or the next press). A cleaning timer shows during a clean, taken from the robot and held while paused or recharging. Needs My Dyson Agent 2026.12.30.5. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.15</td><td>The My Dyson page shows the room the robot is in during a clean (for example "Whole home · now in Kitchen"). Needs My Dyson Agent 2026.12.30.4. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.14</td><td>Released with My Dyson Agent 2026.12.30.3. No change to this driver except the version.</td></tr>
+<tr><td class="n">2026.12.30.13</td><td>The My Dyson page shows Sending&hellip; on every press, then the answer: sent to the robot, or why not. Needs My Dyson Agent 2026.12.30.2. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.12</td><td>Fixes making the My Dyson tile Visible under Comfort (it runs once more on this update). Use Update Driver, then refresh Navigators.</td></tr>
+<tr><td class="n">2026.12.30.11</td><td>The My Dyson tile is made Visible under Comfort in the driver&rsquo;s room once, when the driver is first added (or first updated to this version). A later change in Composer is kept.</td></tr>
+<tr><td class="n">2026.12.30.10</td><td>The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.9</td><td>Shorter names: the driver and its quick-tap tile are now Dyson Vac Setup, and the panel tile is My Dyson. The file name is unchanged. Devices already in a project keep their old names until renamed in Composer.</td></tr>
+<tr><td class="n">2026.12.30.8</td><td>The panel page reads variable updates that arrive as name and value (as on the Control4 app for Android). Use Update Driver.</td></tr>
+<tr><td class="n">2026.12.30.7</td><td>The panel page is built in: a second tile, Dyson Robot Vacuum Panel, for the same robot. No longer a combo driver, so both tiles can be shown in Navigator. Delete the driver and add it again (new tile); redo its bindings and programming.</td></tr>
+<tr><td class="n">2026.12.30.1</td><td>Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.</td></tr>
+<tr><td class="n">1.2.2</td><td>Navigator tile icons listed in driver.xml; Composer device icons. Use Update Driver.</td></tr>
+<tr><td class="n">1.2.1</td><td>Debug Mode turns itself Off after 10 minutes. Use Update Driver.</td></tr>
+<tr><td class="n">1.2.0</td><td>Feeds the Dyson Vacuum Panel web view. Use Update Driver.</td></tr>
+<tr><td class="n">1.1.0</td><td>Rooms: keypad link per room plus Clean All Rooms, per-room cleaning modes, Clean Room / Clean Rooms / Clean All Rooms commands with a mode. Zone commands renamed to Room. Delete and re-add the driver (new connection 399).</td></tr>
+<tr><td class="n">1.0.1</td><td>Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).</td></tr>
+<tr><td class="n">1.0.0</td><td>First release.</td></tr>
+</table>
 </body></html>

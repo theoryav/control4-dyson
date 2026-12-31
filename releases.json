@@ -2,6 +2,31 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.31.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Documentation only: each driver's Documentation tab now uses the same layout, with every property, action, command, event, variable and connection listed and explained. Nothing else changed. Installs as an update.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.31.2/dyson_robot_vacuum.c4z",
+          "sha256": "64b08fb3f15b18a891b12601db3bb7078f61dea70c71e3d2a6bfc31328609718"
+        },
+        "my_dyson_agent.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.31.2/my_dyson_agent.c4z",
+          "sha256": "8d445cedb55457280de7c10b1c8712011f7640dff83a3df86fae323d524428a4"
+        },
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.31.2/dyson_vacuum_panel.c4z",
+          "sha256": "49f70c64afbd9bf0aa6bab4dc00b266a26b94547a23b0c1e121706dca35e30e6"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.1",
       "status": "beta",
       "critical": false,

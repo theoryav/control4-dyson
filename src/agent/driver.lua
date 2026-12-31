@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.5"
+DRIVER_VERSION = "2026.12.31.2"
 
 require("hub_reporter")
 require("theory_updater")

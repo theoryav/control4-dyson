@@ -1,0 +1,58 @@
+summary: |
+  <p>Signs in to your MyDyson account and keeps a cloud connection to each Dyson robot vacuum on it. Add one <b>Dyson Robot Vacuum</b> driver per robot; they find this agent automatically.</p>
+  <p>Supported robots: Dyson 360 Eye, 360 Heurist and 360 Vis Nav. Newer models (Spot+Scrub Ai, Nurovi) use a different message format and are not supported yet. Dyson's API is unofficial and a firmware or cloud change can break it.</p>
+setup: |
+  <ol>
+  <li>Add the agent: Composer Pro &rarr; Agents &rarr; Add &rarr; My Dyson Agent.</li>
+  <li>Set <b>Cloud Region</b> (Global, or China for mainland China accounts), <b>Email</b> and <b>Password</b> for the MyDyson account.</li>
+  <li>Run the action <b>Send Verification Code</b>. Dyson emails a one-time code.</li>
+  <li>Type the code into <b>Verification Code</b>. Account Status changes to <i>Signed in</i>, Robots Found lists your robots and Cloud Connections shows <i>Connected</i> for each.</li>
+  <li>Add a Dyson Robot Vacuum driver to a room for each robot.</li>
+  </ol>
+  <p>The sign-in token is kept across reboots. If Dyson expires it, Account Status shows <i>Re-authorization required</i> and the <b>Authorization Required</b> event fires; repeat steps 3-4.</p>
+properties:
+  Cloud Region: Global (appapi.cp.dyson.com) or China (appapi.cp.dyson.cn). Changing it signs out.
+  Email: MyDyson account email. Changing it signs out.
+  Password: MyDyson account password (hidden).
+  Verification Code: Enter the emailed code here; it is used once and then cleared.
+  Account Status: Read-only sign-in status.
+  Robots Found: Supported robots on the account.
+  Cloud Connections: Connection state per robot, and whether the robot itself is online.
+  Linked Vacuums: Robot Vacuum drivers that have registered with the agent.
+  Last Error: Most recent error with time.
+actions:
+  Send Verification Code: Starts sign-in and asks Dyson to email a code.
+  Refresh Devices: Re-reads the robot list and Vis Nav maps.
+  Reconnect Robots: Drops and re-opens every cloud connection.
+  Sign Out: Forgets the token and disconnects.
+events:
+  Authorization Required: Dyson refuses the saved sign-in and a new verification code is needed. Run Send Verification Code.
+variables:
+  SIGNED_IN: True while the agent is signed in to the Dyson cloud.
+troubleshooting: |
+  <ul>
+  <li><b>Code not accepted</b>: check the password, then run Send Verification Code again. After several attempts Dyson may answer &ldquo;too many requests&rdquo;; wait, or use the most recent code.</li>
+  <li><b>Cloud rejected connection (HTTP 4xx)</b> or <b>Connection timed out</b>: turn Debug Mode on, run Reconnect Robots and send the Lua output. The controller needs outbound HTTPS (port 443) to *.iot.*.amazonaws.com.</li>
+  <li><b>Connected, robot offline</b>: the cloud link works but the robot is off, out of Wi-Fi range or asleep. It reports in when it wakes.</li>
+  </ul>
+technical: |
+  <ul>
+  <li>Sign-in: <code>/v3/userregistration/email/userstatus</code>, <code>/email/auth</code> (challengeId), <code>/email/verify</code> (token). Devices: <code>/v3/manifest</code>. Vis Nav rooms: <code>/v1/app/{serial}/persistent-map-metadata</code> (most recently visited map, including each room's saved cleaning mode). Room modes are changed with <code>PUT /v1/app/{serial}/{mapId}/zones/{zoneId}/zone-behaviours</code> before a room clean starts.</li>
+  <li>Per robot: <code>POST /v2/authorize/iot-credentials</code>, then MQTT 3.1.1 over WebSocket (<code>wss://{Endpoint}/mqtt</code>, Control4 SSL network connection on bindings 6101-6108) with the AWS IoT custom-authorizer headers. Fresh credentials are requested on every reconnect; back-off 5 s doubling to 5 min.</li>
+  <li>Topics: <code>{type}/{serial}/status</code> (subscribed) and <code>{type}/{serial}/command</code>. Types: N223 360 Eye, 276 360 Heurist, 277 360 Vis Nav.</li>
+  <li>Commands: START, PAUSE, RESUME, ABORT, STATE-SET, REQUEST-CURRENT-STATE (with <code>mode-reason: RAPP</code>).</li>
+
+  </ul>
+history:
+- '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.30.5: Sends the robot''s cleaning time to the vacuum driver for the My Dyson page timer. Use Update Driver.'
+- '2026.12.30.4: Sends the room the robot is in now, so the My Dyson page can show it during a clean. Use Update Driver.'
+- '2026.12.30.3: Whole-home start goes back to the form confirmed working on the robot; the room-clean changes from 2026.12.30.2 stay. Use Update Driver.'
+- '2026.12.30.2: Room cleaning fixed: the start command now has the form the robot accepts, and room cleaning modes are saved at the right address. Every command is answered (sent, or the reason it failed), and a start the robot ignores is reported after 25 seconds. Commands and robot state changes go to the Driver Hub log. Use Update Driver.'
+- '2026.12.30.1: Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.'
+- '1.2.2: Navigator tile icons listed in driver.xml; Composer device icons. Use Update Driver.'
+- '1.2.1: Debug Mode turns itself Off after 10 minutes. Use Update Driver.'
+- '1.2.0: Answers the Dyson Vacuum Panel''s request for the list of vacuum drivers. Use Update Driver.'
+- '1.1.0: Room cleaning with per-room cleaning modes; reports which rooms are being cleaned. Use Update Driver.'
+- '1.0.1: Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).'
+- '1.0.0: First release.'

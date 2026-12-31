@@ -1,0 +1,54 @@
+summary: |
+  <p>A Navigator button that opens a control panel for one Dyson robot vacuum, on Control4 touchscreens and in the Control4 app. It shows the robot's state, battery, cleaning mode, any fault, and which rooms are being cleaned, and lets you start a whole-home or room clean, pause, resume and send the robot to its dock.</p>
+  <p>Needs My Dyson Agent and a Dyson Robot Vacuum driver (version 1.2.0 or later). The panel's tile keeps working alongside the vacuum's own quick-tap tile.</p>
+setup: |
+  <ol>
+  <li>Add the Dyson Vacuum Panel driver to a room.</li>
+  <li>Pick the robot in <b>Dyson Robot</b>, the same list the Dyson Robot Vacuum driver uses. With only one robot it is chosen automatically. Close and reopen Properties if the list is empty at first.</li>
+  <li>Room Properties &rarr; Navigator: make the panel Visible in an experience menu (for example Comfort), then Refresh Navigators.</li>
+  </ol>
+sections:
+- heading: Using the panel
+  html: |
+    <ul>
+    <li><b>Whole home</b>: pick <i>Default</i> (the robot's default mode) or a cleaning mode, then <b>Start</b>.</li>
+    <li><b>Rooms</b> (360 Vis Nav): tap rooms to select them, pick <i>Room settings</i> (each room's Room N Cleaning Mode on the vacuum driver, or the app's setting) or one mode for all of them, then <b>Clean N rooms</b>. Rooms being cleaned show <i>Cleaning</i> or <i>Queued</i>.</li>
+    <li>While a clean runs, the main button becomes <b>Pause</b> / <b>Resume</b>. <b>Dock</b> ends the clean and sends the robot home.</li>
+    <li>Errors (for example a room mode that could not be set) appear briefly at the bottom.</li>
+    </ul>
+    <p>Choosing a mode for a room clean changes that room's saved cleaning mode in the MyDyson app, as described in the Dyson Robot Vacuum documentation.</p>
+properties:
+  Dyson Robot: The robot this panel shows and controls, by its name in the MyDyson app.
+  Status: Read-only robot state as the panel last received it.
+  Vacuums Found: 'Read-only: how many vacuum drivers were found, and how (by driver file name, or from My Dyson Agent).'
+actions:
+  Refresh: Finds the vacuum driver again and redraws the page.
+variables:
+  PANEL_STATE: Page state (JSON) for the panel page. Not meant for programming.
+connections:
+  UIBUTTON: The panel page and tile on Navigators.
+troubleshooting: |
+  <ul>
+  <li><b>No vacuum in the list</b>: wait a few seconds, run the Refresh action, then close and reopen the driver's properties (Composer only re-reads a list when properties are opened). Check Vacuums Found. As a last resort enter the vacuum driver's device ID in Vacuum Device ID.</li>
+  <li><b>Panel stays on "Connecting"</b>: check Status in Composer. If Status is correct, the page is not receiving updates; on a touchscreen, tap the panel header four times to open the web view console and send what it shows.</li>
+  <li><b>Buttons do nothing</b>: set Debug Mode On on the panel and the vacuum driver, press the button, and send the Lua output.</li>
+  <li>Opening www/index.html in a desktop browser shows a preview with sample data (add #rooms, #cleaning or #fault to the address).</li>
+  </ul>
+technical: |
+  <ul>
+  <li>The page uses the UI Button JavaScript API: it subscribes to the driver variable <code>PANEL_STATE</code> and to DataToUI, and sends <code>C4.sendCommand("PANEL", '{"action":...}', true, true)</code>.</li>
+  <li>Actions: START (mode), ROOMS (rooms separated by |, mode), PAUSE, RESUME, DOCK, GET_STATE.</li>
+  <li>The vacuum driver pushes a JSON state to the panel on every change (PANEL_HELLO / PANEL_STATE / PANEL_CMD).</li>
+  </ul>
+history:
+- '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.30.10: The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.'
+- '2026.12.30.8: The panel page reads variable updates that arrive as name and value (as on the Control4 app for Android). Use Update Driver.'
+- '2026.12.30.6: The robot is picked by name in Dyson Robot, the same way as on the Dyson Robot Vacuum driver; Vacuum and Vacuum Device ID removed. Use Update Driver.'
+- '2026.12.30.5: The page also accepts state delivered as XML, reports what it receives to the driver log (Driver Hub Panel Report), and leaves room for the phone navigation bar. Use Update Driver.'
+- '2026.12.30.4: The panel is now a standalone UI Button device, so its tile can be made Visible in a room&rsquo;s Navigator settings and opens the page. Delete the panel and add it again: Update Driver cannot add the tile to a panel that is already in the project.'
+- '2026.12.30.3: Fixes a newly added panel stopping during startup, which left Status and Vacuums Found blank and never looked for vacuums. Pick the vacuum in the Vacuum property after updating.'
+- '2026.12.30.2: The vacuum is now picked from Composer&rsquo;s own device list (Vacuum property), so it no longer depends on the panel finding vacuums itself. Pick the vacuum again after updating.'
+- '2026.12.30.1: Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.'
+- '1.0.1: Finds vacuums through My Dyson Agent as well as by file name; Vacuum Device ID and Vacuums Found properties.'
+- '1.0.0: First release.'

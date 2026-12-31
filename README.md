@@ -8,9 +8,9 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.5 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.31.1 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.10 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
+| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.31.2 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
+| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.31.2 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.31.2 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
 
 ## Features
 
@@ -141,6 +141,8 @@ cd ../panel   && zip -X -r ../../dyson_vacuum_panel.c4z .
 Set `DRIVER_VERSION` in driver.lua and `<version>` in driver.xml (`YYYYMMDDNN`) for every build.
 
 Tests: `lua5.1 src/test_harness.lua src`
+
+Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.html`) is made by `python3 tools/docgen.py` from `src/<driver>/doc.yaml`, driver.xml and driver.lua. Edit doc.yaml, not the HTML. Run `python3 tools/docgen.py --check` before every build: it fails if any property, action, command, event, variable or connection is not documented, or if the version history doesn't match the driver's version.
 
 ## Licence
 
