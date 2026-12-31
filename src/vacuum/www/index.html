@@ -49,6 +49,13 @@
   .cleaning .robot .ring { border-top-color: var(--blue); border-right-color: rgba(61,139,253,.35); animation: spin 1.4s linear infinite; }
   .paused .robot .ring { border-color: rgba(240,168,48,.5); }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* loading: until the first state arrives */
+  body.loading .pill, body.loading .battery { visibility: hidden; }
+  body.loading .robot .ring { border-top-color: #8d94a5; border-right-color: rgba(141,148,165,.3); animation: spin 1s linear infinite; }
+  body.loading .controls, body.loading footer { opacity: .35; pointer-events: none; }
+  body.loading #modes::before { content: ""; display: block; height: 40px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.10), rgba(255,255,255,.04)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
   .state { font-size: 24px; font-weight: 600; }
   .sub { color: var(--dim); margin-top: 6px; font-size: 14px; min-height: 18px; }
   .fault { display: none; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(239,83,80,.15); color: #ff8a80; font-size: 14px; }
@@ -92,9 +99,9 @@
   .demo { position: fixed; top: 6px; right: 8px; font-size: 11px; color: var(--dim); }
 </style>
 </head>
-<body>
+<body class="loading">
 <header>
-  <div class="title"><h1 id="name">Robot vacuum</h1><div class="model" id="model">Connecting…</div></div>
+  <div class="title"><h1 id="name">Robot vacuum</h1><div class="model" id="model"></div></div>
   <span class="pill" id="online"><span class="dot"></span><span id="onlineText">Offline</span></span>
   <span class="battery"><span class="bat" id="bat"><i id="batFill"></i></span><span id="batText">--%</span></span>
 </header>
@@ -102,7 +109,7 @@
 <main id="main">
   <section class="hero" id="hero">
     <div class="robot"><div class="ring"></div><div class="body"></div></div>
-    <div class="state" id="state">Connecting…</div>
+    <div class="state" id="state">Loading…</div>
     <div class="sub" id="sub"></div>
     <div class="fault" id="fault"></div>
   </section>
@@ -209,6 +216,7 @@
   // ---- rendering ------------------------------------------------------------
   function render() {
     if (!S) return;
+    document.body.classList.remove("loading");
     $("name").textContent = S.name || "Robot vacuum";
     $("model").textContent = S.model ? "Dyson " + S.model : "";
     $("online").className = "pill" + (S.online ? " online" : "");
@@ -323,7 +331,9 @@
     try { window.C4.subscribeToVariable("PANEL_STATE", true); } catch (e) { send({ action: "LOG", text: "subscribeToVariable threw: " + e }); }
     try { window.C4.subscribeToDataToUi(true); } catch (e) { send({ action: "LOG", text: "subscribeToDataToUi threw: " + e }); }
     hello();
-    setTimeout(function () { if (!S) hello(); }, 3000);
+    // ask again quickly if the first answer is missed, then say so if nothing comes
+    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(function () { if (!S) hello(); }, ms); });
+    setTimeout(function () { if (!S) $("state").textContent = "Still connecting…"; }, 8000);
     setInterval(function () { if (Date.now() - lastHeard > 60000) hello(); }, 20000);
   } else {
     startDemo();

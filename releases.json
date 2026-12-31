@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.10",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Dyson page: loading animation until the first state arrives, and faster retries.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.10",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.10/dyson_robot_vacuum.c4z",
+          "sha256": "e5b2b86cf1a6f8c6adc5fcb88f59e0dc99f9390e33959aa55d910f2d3fbe31f9"
+        },
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.10",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.10/dyson_vacuum_panel.c4z",
+          "sha256": "944d8f22ca2db663f429c7ef806443cb97bd7a6afb19bdd89a405aab8b5458ee"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.9",
       "status": "beta",
       "critical": false,
