@@ -243,13 +243,33 @@ do
   check((vac._vars.PANEL_STATE or ""):find('"elapsed":null', 1, true) ~= nil, "no timer when docked")
   local function lastIcon(b) local v; for _, x in ipairs(vac._proxy) do if x.b == b and x.cmd == "ICON_CHANGED" then v = x.p.icon end end; return v end
   r.status.state = "FULL_CLEAN_ABORTED"; agent.SendStatus(r); advance(100)
-  check(lastIcon(5002) == "returning" and lastIcon(5001) == "returning", "both tiles show returning (" .. tostring(lastIcon(5002)) .. ")")
+  check(lastIcon(5002) == "visnav_returning" and lastIcon(5001) == "visnav_returning", "both tiles show returning (" .. tostring(lastIcon(5002)) .. ")")
   r.status.state = "INACTIVE_CHARGING"; agent.SendStatus(r); advance(100)
-  check(lastIcon(5002) == "charging", "My Dyson tile shows charging")
+  check(lastIcon(5002) == "visnav_charging", "My Dyson tile shows charging")
   r.status.state = "FULL_CLEAN_RUNNING"; agent.SendStatus(r); advance(100)
-  check(lastIcon(5002) == "cleaning", "My Dyson tile shows cleaning")
+  check(lastIcon(5002) == "visnav_cleaning", "My Dyson tile shows cleaning")
   r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
-  check(lastIcon(5002) == "docked", "My Dyson tile shows docked")
+  check(lastIcon(5002) == "visnav_docked", "My Dyson tile shows docked (Vis Nav picture)")
+  vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"art":"visnav"', 1, true) ~= nil, "page told to draw the Vis Nav")
+  vac.Properties["Robot Picture"] = "Generic"; vac.OnPropertyChanged("Robot Picture"); advance(100)
+  check(lastIcon(5002) == "docked" and lastIcon(5001) == "docked", "Generic picture uses the generic icons (" .. tostring(lastIcon(5002)) .. ")")
+  check((vac._vars.PANEL_STATE or ""):find('"art":""', 1, true) ~= nil, "page told to draw the generic robot")
+  vac.Properties["Robot Picture"] = "Match Model"; vac.OnPropertyChanged("Robot Picture")
+  -- every icon the driver can send is declared in driver.xml and present as a file
+  local xml = io.open(ROOT .. "/vacuum/driver.xml"):read("*a")
+  local missing = {}
+  for _, pre in ipairs({ "", "visnav_" }) do
+    for _, st in ipairs({ "docked", "charging", "cleaning", "returning", "paused", "idle", "fault", "offline" }) do
+      for _, z in ipairs({ 70, 90, 300 }) do
+        local f = "icons/" .. pre .. st .. "_" .. z .. ".png"
+        if not io.open(ROOT .. "/vacuum/www/" .. f) then missing[#missing + 1] = f end
+      end
+      local n = 0; for _ in xml:gmatch('<state id="' .. pre .. st .. '">') do n = n + 1 end
+      if n ~= 2 then missing[#missing + 1] = "state " .. pre .. st .. " x" .. n end
+    end
+  end
+  check(#missing == 0, "all tile icons declared and present (" .. table.concat(missing, ", ") .. ")")
 end
 
 -- My Dyson tile shown under Comfort once

@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.17"
+DRIVER_VERSION = "2026.12.31.1"
 
 require("hub_reporter")
 require("theory_updater")
@@ -285,6 +285,14 @@ end
 ---------------------------------------------------------------------------
 -- Navigator (UI Button proxy)
 ---------------------------------------------------------------------------
+-- model drawings: cloud product type -> icon prefix and page picture. Add a model by drawing
+-- icons/<key>_<state>_<size>.png, adding its states to driver.xml and one line here.
+MODEL_ART = { ["277"] = "visnav" }
+function ArtKey()
+  if Prop("Robot Picture") == "Generic" then return "" end
+  return MODEL_ART[(S.st and S.st.type) or ""] or ""
+end
+
 function UpdateIcon(f, st)
   local icon, desc
   if not st.online then icon, desc = "offline", "Offline"
@@ -296,6 +304,8 @@ function UpdateIcon(f, st)
   elseif f.docked then icon, desc = "docked", StateText(st.state)
   else icon, desc = "idle", StateText(st.state) end
   if st.battery then desc = desc .. " - " .. st.battery .. "%" end
+  local art = ArtKey()
+  if art ~= "" then icon = art .. "_" .. icon end
   if S.icon == icon and S.iconDesc == desc then return end
   S.icon, S.iconDesc = icon, desc
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = icon, icon_description = desc })
@@ -635,6 +645,7 @@ function PanelJson()
     '"fault":' .. (f.fault and "true" or "false"),
     '"wholeHome":' .. (AllRoomsActive() and "true" or "false"),
     '"room":' .. JsonStr(S.currentRoom or ""),
+    '"art":' .. JsonStr(ArtKey()),
     '"elapsed":' .. ((f.session and S.cleanDur) and tostring(S.cleanDur + (f.cleaning and (os.time() - (S.cleanDurAt or os.time())) or 0)) or "null"),
     '"estimate":' .. ((f.session and S.estimate) and tostring(S.estimate) or "null"),
     '"modes":[' .. table.concat(modes, ",") .. "]",
@@ -896,6 +907,10 @@ function OnPropertyChanged(strProperty)
       S.st, S.haveState, S.icon = {}, false, nil
       Hello()
     end
+  elseif strProperty == "Robot Picture" then
+    S.icon = nil
+    if S.haveState then UpdateIcon(Flags(S.st), S.st) end
+    PushPanels()
   elseif strProperty == "Default Power Mode" then
     if v ~= "" and v ~= shown["Default Power Mode"] then
       shown["Default Power Mode"] = v

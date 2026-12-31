@@ -6,7 +6,7 @@
 	<model>Dyson Vac Setup</model>
 	<created>10/26/2026 12:00</created>
 	<modified>12/30/2026 12:00</modified>
-	<version>2026123017</version>
+	<version>2026123101</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -67,6 +67,46 @@
 					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/offline_90.png</Icon>
 					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/offline_300.png</Icon>
 				</state>
+				<state id="visnav_docked">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_docked_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_docked_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_docked_300.png</Icon>
+				</state>
+				<state id="visnav_charging">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_charging_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_charging_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_charging_300.png</Icon>
+				</state>
+				<state id="visnav_cleaning">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_300.png</Icon>
+				</state>
+				<state id="visnav_returning">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_returning_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_returning_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_returning_300.png</Icon>
+				</state>
+				<state id="visnav_paused">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_paused_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_paused_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_paused_300.png</Icon>
+				</state>
+				<state id="visnav_idle">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_idle_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_idle_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_idle_300.png</Icon>
+				</state>
+				<state id="visnav_fault">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_fault_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_fault_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_fault_300.png</Icon>
+				</state>
+				<state id="visnav_offline">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_offline_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_offline_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_offline_300.png</Icon>
+				</state>
 			</display_icons>
 		</navigator_display_option>
 		<navigator_display_option proxybindingid="5001">
@@ -118,6 +158,46 @@
 					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/offline_70.png</Icon>
 					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/offline_90.png</Icon>
 					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/offline_300.png</Icon>
+				</state>
+				<state id="visnav_docked">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_docked_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_docked_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_docked_300.png</Icon>
+				</state>
+				<state id="visnav_charging">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_charging_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_charging_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_charging_300.png</Icon>
+				</state>
+				<state id="visnav_cleaning">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_cleaning_300.png</Icon>
+				</state>
+				<state id="visnav_returning">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_returning_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_returning_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_returning_300.png</Icon>
+				</state>
+				<state id="visnav_paused">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_paused_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_paused_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_paused_300.png</Icon>
+				</state>
+				<state id="visnav_idle">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_idle_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_idle_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_idle_300.png</Icon>
+				</state>
+				<state id="visnav_fault">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_fault_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_fault_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_fault_300.png</Icon>
+				</state>
+				<state id="visnav_offline">
+					<Icon height="70" width="70">controller://driver/dyson_robot_vacuum/icons/visnav_offline_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/dyson_robot_vacuum/icons/visnav_offline_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/dyson_robot_vacuum/icons/visnav_offline_300.png</Icon>
 				</state>
 			</display_icons>
 		</navigator_display_option>
@@ -533,6 +613,15 @@
 				<name>Default Power Mode</name>
 				<type>DYNAMIC_LIST</type>
 				<default></default>
+			</property>
+			<property>
+				<name>Robot Picture</name>
+				<type>LIST</type>
+				<items>
+					<item>Match Model</item>
+					<item>Generic</item>
+				</items>
+				<default>Match Model</default>
 			</property>
 			<property>
 				<name>Navigator Tap Action</name>

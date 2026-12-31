@@ -9,7 +9,7 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.5 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.17 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.31.1 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
 | Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.10 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
 
 ## Features
@@ -32,6 +32,14 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 ![Composer and Navigator icons used by these drivers](docs/icons.png)
 
 Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
+
+### Robot pictures
+
+The **Robot Picture** property on Dyson Vac Setup chooses the picture on the My Dyson page and both tiles. **Match Model** (default) uses a drawing of the model the cloud reports; **Generic** uses the round robot. Models without a drawing yet use the generic robot. Drawn so far: 360 Vis Nav.
+
+To add a model: draw `icons/<key>_<state>_<70|90|300>.png` for the eight states (docked, charging, cleaning, returning, paused, idle, fault, offline), add those states to both `navigator_display_option` blocks in `driver.xml`, add the cloud product type to `MODEL_ART` in `driver.lua`, and add its page drawing to `index.html`.
+
+![My Dyson page with the 360 Vis Nav picture](docs/my-dyson-page-visnav.png)
 
 ### My Dyson page
 

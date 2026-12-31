@@ -93,6 +93,12 @@
   .btn svg { width: 22px; height: 22px; fill: currentColor; }
   .busy .btn.primary { opacity: .6; }
 
+  /* model picture (Robot Picture = Match Model); generic robot otherwise */
+  .robot .art { display: none; }
+  .robot.model .ring, .robot.model .body { display: none; }
+  .robot.model { width: 170px; height: 170px; }
+  .robot.model .art { display: block; width: 100%; height: 100%; }
+  .cleaning .robot.model .lt { animation: pulse 1.2s ease-in-out infinite; }
   /* command status banner, laid over the robot graphic */
   .stage { position: relative; width: 100%; display: flex; justify-content: center; }
   .cmdbar { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); z-index: 2; display: none; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 16px;
@@ -125,7 +131,33 @@
 <main id="main">
   <section class="hero" id="hero">
     <div class="stage">
-      <div class="robot"><div class="ring"></div><div class="body"></div></div>
+      <div class="robot" id="robot"><div class="ring"></div><div class="body"></div><svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs>
+ <radialGradient id="gloss" cx="40%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></radialGradient>
+ <filter id="vnSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".55"/></filter>
+ <filter id="vnGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="gray"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".7"/><feFuncG type="linear" slope=".7"/><feFuncB type="linear" slope=".7"/></feComponentTransfer></filter>
+ <!-- Vis Nav -->
+ <linearGradient id="vnBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4fd6"/><stop offset=".55" stop-color="#2c2fb0"/><stop offset="1" stop-color="#1c1e7a"/></linearGradient>
+ <linearGradient id="vnEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="vnBin" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#f2f3f6"/><stop offset=".7" stop-color="#a9adb8"/><stop offset="1" stop-color="#6d7180"/></radialGradient>
+ <radialGradient id="vnCore" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#8a8f9c"/><stop offset="1" stop-color="#3a3d47"/></radialGradient>
+ <linearGradient id="vnBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8333a"/><stop offset=".2" stop-color="#3b55c9"/><stop offset=".4" stop-color="#c8333a"/><stop offset=".6" stop-color="#3b55c9"/><stop offset=".8" stop-color="#c8333a"/><stop offset="1" stop-color="#3b55c9"/></linearGradient>
+ <linearGradient id="vnSq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d919c"/><stop offset="1" stop-color="#4a4d56"/></linearGradient>
+ <!-- generic -->
+ <radialGradient id="gBody" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#f4f5f8"/><stop offset=".65" stop-color="#cfd3dc"/><stop offset="1" stop-color="#8f95a3"/></radialGradient>
+ <radialGradient id="gTop" cx="45%" cy="35%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe2e8"/></radialGradient>
+</defs><g filter="url(#vnSh)" stroke-linejoin="round">
+ <path d="M40,124 Q40,80 78,76 L96,75 A60,60 0 0 1 204,75 L222,76 Q260,80 260,124 L260,246 Q260,258 248,258 L52,258 Q40,258 40,246 Z" fill="#3a3fd0" stroke="#15173f" stroke-width="7"/>
+ <path d="M58,112 Q60,94 80,92" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="150" cy="92" r="46" fill="#e4e6ec" stroke="#15173f" stroke-width="7"/>
+ <path d="M162.0,92.0 L180.0,92.0" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M158.5,100.5 L171.2,113.2" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M150.0,104.0 L150.0,122.0" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M141.5,100.5 L128.8,113.2" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M138.0,92.0 L120.0,92.0" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M141.5,83.5 L128.8,70.8" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M150.0,80.0 L150.0,62.0" stroke="#15173f" stroke-width="5" stroke-linecap="round"/><path d="M158.5,83.5 L171.2,70.8" stroke="#15173f" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="150" cy="92" r="10" fill="#15173f"/>
+ <circle cx="150" cy="156" r="11" class="lt" style="fill:var(--state,#3fbf7f)" stroke="#15173f" stroke-width="4"/>
+ <circle cx="150" cy="156" r="20" class="lt" style="fill:var(--state,#3fbf7f)" opacity=".45" filter="url(#vnGlow)"/>
+ <rect x="72" y="172" width="50" height="46" rx="7" fill="#6f7380" stroke="#15173f" stroke-width="5"/>
+ <circle cx="178" cy="195" r="18" fill="#1a1b22" stroke="#15173f" stroke-width="5"/>
+ <rect x="54" y="232" width="192" height="18" rx="6" fill="#d23a40" stroke="#15173f" stroke-width="5"/>
+</g></svg></div>
       <div class="cmdbar" id="cmdbar" role="status" aria-live="polite"><span class="ic"></span><span class="tx" id="cmdText"></span><button class="x" id="cmdClose">OK</button></div>
     </div>
     <div class="state" id="state">Loading…</div>
@@ -270,6 +302,7 @@
     var color = !S.online ? "#5b6170" : S.fault ? "var(--red)" : S.cleaning ? "var(--blue)" : S.paused ? "var(--amber)" : S.docked ? "var(--green)" : "#8d94a5";
     $("hero").className = "hero" + (S.cleaning ? " cleaning" : "") + (S.paused ? " paused" : "") + (S.fault ? " has-fault" : "");
     $("hero").style.setProperty("--state", color);
+    $("robot").className = "robot" + (S.art === "visnav" ? " model" : "");
     $("state").textContent = S.text || "";
     var sub = [];
     if (S.session && S.power) sub.push(S.power + " mode");

@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.31.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Robot Picture property: drawing of the robot model (360 Vis Nav) on the My Dyson page and both tiles, or the generic robot; generic tile icons redrawn.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.31.1/dyson_robot_vacuum.c4z",
+          "sha256": "c716330fcb39f48ccba59a78ff4719274d967781c68d8c1f6da6fbf7818c7af2"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.17",
       "status": "beta",
       "critical": false,
