@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.8",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Panel page reads variable updates delivered as name and value (Control4 app for Android).",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.8",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.8/dyson_robot_vacuum.c4z",
+          "sha256": "e6ed16be267d0969c2c5aa8690d47fd69c7d0040a795c77f59c3d33584fa2f91"
+        },
+        "dyson_vacuum_panel.c4z": {
+          "version": "2026.12.30.8",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.8/dyson_vacuum_panel.c4z",
+          "sha256": "0a582065ec0f22cc0d4076c855069f81863cc664fcea29b1ccbfa7eeb3e1458d"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.7",
       "status": "beta",
       "critical": false,

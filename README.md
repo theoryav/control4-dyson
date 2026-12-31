@@ -9,8 +9,8 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
 | My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.7 | One per robot. Quick-tap tile and a panel tile that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.6 | Older separate panel. Not needed from Dyson Robot Vacuum 2026.12.30.7, which has the panel built in |
+| Dyson Robot Vacuum | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.8 | One per robot. Quick-tap tile and a panel tile that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.8 | Older separate panel. Not needed from Dyson Robot Vacuum 2026.12.30.7, which has the panel built in |
 
 ## Features
 
@@ -31,7 +31,7 @@ Only what was confirmed on real hardware is listed here.
 
 | Model | Type | Firmware | Driver version | Verified | Notes |
 |---|---|---|---|---|---|
-| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. Vacuum Panel 2026.12.30.3 finds the vacuum and receives its live state. Update through this repo confirmed (panel) | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
+| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. Vacuum Panel 2026.12.30.6 finds the vacuum and shows its live state in the Control4 app for Android. Update through this repo confirmed (panel) | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
 
 Control4 OS tested: 4.2.1
 
@@ -46,7 +46,7 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 | Dyson 360 Heurist | Untested | Topic type `276` |
 | Dyson 360 Eye | Untested | Topic type `N223` |
 | Per-room cleaning mode | Untested | The mode is a saved per-room setting in Dyson's cloud. The agent changes it just before a room clean starts, so the MyDyson app shows the same mode afterwards. If that call fails, the clean still starts with the app's setting and Command Failed fires |
-| Vacuum Panel page on touchscreens | Untested | The panel driver gets live state (confirmed); the page itself has not been checked on a touchscreen yet. If the page stays on "Connecting…", tap its header four times to open its console |
+| Panel page on Control4 touchscreens | Untested | Confirmed in the Control4 app for Android (state arrives through the PANEL_STATE variable). If the page stays on "Connecting…", tap its header four times to open its console |
 | China region accounts | Untested | Cloud Region = China |
 
 ## Known limitations

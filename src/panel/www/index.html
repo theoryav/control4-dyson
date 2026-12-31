@@ -172,29 +172,36 @@
   // report the first few raw messages to the driver, so problems show in its log
   var reported = 0;
   function report(kind, raw) {
-    if (reported >= 4) return;
+    if (reported >= 6) return;
     reported++;
     var t;
     try { t = typeof raw === "string" ? raw : JSON.stringify(raw); } catch (e) { t = String(raw); }
     send({ action: "LOG", text: kind + " #" + reported + ": " + String(t).slice(0, 700) });
   }
-  function receive(raw, kind) {
-    report(kind || "message", raw);
+  function receive(raw, kind) { report(kind || "message", raw); receiveOne(raw); }
+  function receiveOne(raw) {
     var st = findState(raw, 0);
     if (!st && typeof raw === "string" && raw.indexOf("&quot;") >= 0) st = findState(unescapeXml(raw), 0);
     if (!st && raw && typeof raw === "object") {
       try { var j = JSON.stringify(raw); if (j.indexOf("&quot;") >= 0) st = findState(unescapeXml(j), 0); } catch (e) {}
     }
-    if (!st) return;
+    if (!st) return false;
     lastHeard = Date.now();
-    if (st.seq === lastSeq && S) return;
+    if (st.seq === lastSeq && S) return true;
     lastSeq = st.seq;
     S = st;
     busyUntil = 0;
     render();
+    return true;
   }
-  window.onDataToUi = function (r) { receive(r, "onDataToUi"); };
-  window.onVariable = function (r) { receive(r, "onVariable"); };
+  // callbacks may pass more than one argument (e.g. variable name, then value): try each
+  function receiveArgs(kind, args) {
+    var list = Array.prototype.slice.call(args);
+    report(kind + "(" + list.length + " args)", list.length === 1 ? list[0] : list);
+    for (var i = list.length - 1; i >= 0; i--) { if (receiveOne(list[i])) return; }
+  }
+  window.onDataToUi = function () { receiveArgs("onDataToUi", arguments); };
+  window.onVariable = function () { receiveArgs("onVariable", arguments); };
   window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
   window.onSubscribeToDataToUiError = function (m) { console.log("DataToUi subscribe error", m); send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
   window.onSubscribeToVariableError = function (n, m) { console.log("Variable subscribe error", n, m); send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
