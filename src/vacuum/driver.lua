@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.16"
+DRIVER_VERSION = "2026.12.30.17"
 
 require("hub_reporter")
 require("theory_updater")
@@ -134,6 +134,11 @@ local DOCKED = { INACTIVE_CHARGED = 1, INACTIVE_CHARGING = 1, FULL_CLEAN_CHARGIN
   FAULT_ON_DOCK = 1, FAULT_ON_DOCK_CHARGED = 1, FAULT_ON_DOCK_CHARGING = 1 }
 local ENDED = { FULL_CLEAN_FINISHED = 1, FULL_CLEAN_ABORTED = 1, FULL_CLEAN_ABANDONED = 1,
   MAPPING_FINISHED = 1, MAPPING_ABORTED = 1, ABORTED = 1 }
+
+-- tile icons: on the way back to the dock, and charging on the dock
+RETURNING = { FULL_CLEAN_FINISHED = 1, FULL_CLEAN_ABORTED = 1, FULL_CLEAN_ABANDONED = 1, FULL_CLEAN_NEEDS_CHARGE = 1,
+  MAPPING_FINISHED = 1, MAPPING_ABORTED = 1, MAPPING_NEEDS_CHARGE = 1, ABORTED = 1 }
+CHARGING = { INACTIVE_CHARGING = 1, FULL_CLEAN_CHARGING = 1, MAPPING_CHARGING = 1 }
 
 function StateText(s)
   if s == nil or s == "" then return "Unknown" end
@@ -286,12 +291,15 @@ function UpdateIcon(f, st)
   elseif f.fault then icon, desc = "fault", "Needs attention"
   elseif f.cleaning then icon, desc = "cleaning", "Cleaning"
   elseif f.paused then icon, desc = "paused", "Paused"
+  elseif RETURNING[st.state or ""] then icon, desc = "returning", "Returning to dock"
+  elseif CHARGING[st.state or ""] then icon, desc = "charging", StateText(st.state)
   elseif f.docked then icon, desc = "docked", StateText(st.state)
   else icon, desc = "idle", StateText(st.state) end
   if st.battery then desc = desc .. " - " .. st.battery .. "%" end
   if S.icon == icon and S.iconDesc == desc then return end
   S.icon, S.iconDesc = icon, desc
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = icon, icon_description = desc })
+  C4:SendToProxy(PANEL_PROXY, "ICON_CHANGED", { icon = icon, icon_description = desc })
 end
 
 ---------------------------------------------------------------------------
@@ -933,6 +941,7 @@ function OnDriverLateInit()
   SetProp("Status", "Looking for the My Dyson Agent...")
   SetProp("Last Commands Received", "")
   C4:SendToProxy(PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })
+  C4:SendToProxy(PANEL_PROXY, "ICON_CHANGED", { icon = "offline", icon_description = "Connecting" })
   C4:SetTimer(3000, function() Hello() end)
   C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
   C4:SetTimer(5000, function() ShowPanel.firstInit() end)

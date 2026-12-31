@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.17",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Dyson tile shows the robot's state; new charging and returning icons on both tiles.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.17",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.17/dyson_robot_vacuum.c4z",
+          "sha256": "0d261685400247d58f9ad7bbfebf97419bbea6fd9ad6b0cc3de1d9732e808621"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.16",
       "status": "beta",
       "critical": false,

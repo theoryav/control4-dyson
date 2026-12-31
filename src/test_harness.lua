@@ -241,6 +241,15 @@ do
   r.status.cleanDuration = nil; r.status.state = "INACTIVE_CHARGED"
   agent.SendStatus(r); advance(100); vac.PushPanels()
   check((vac._vars.PANEL_STATE or ""):find('"elapsed":null', 1, true) ~= nil, "no timer when docked")
+  local function lastIcon(b) local v; for _, x in ipairs(vac._proxy) do if x.b == b and x.cmd == "ICON_CHANGED" then v = x.p.icon end end; return v end
+  r.status.state = "FULL_CLEAN_ABORTED"; agent.SendStatus(r); advance(100)
+  check(lastIcon(5002) == "returning" and lastIcon(5001) == "returning", "both tiles show returning (" .. tostring(lastIcon(5002)) .. ")")
+  r.status.state = "INACTIVE_CHARGING"; agent.SendStatus(r); advance(100)
+  check(lastIcon(5002) == "charging", "My Dyson tile shows charging")
+  r.status.state = "FULL_CLEAN_RUNNING"; agent.SendStatus(r); advance(100)
+  check(lastIcon(5002) == "cleaning", "My Dyson tile shows cleaning")
+  r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
+  check(lastIcon(5002) == "docked", "My Dyson tile shows docked")
 end
 
 -- My Dyson tile shown under Comfort once
