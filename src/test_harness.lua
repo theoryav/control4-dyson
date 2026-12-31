@@ -235,6 +235,12 @@ do
   check(vac.S.currentRoom == "Room A", "current room passed to vacuum (" .. tostring(vac.S.currentRoom) .. ")")
   vac.PushPanels()
   check((vac._vars.PANEL_STATE or ""):find('"room":"Room A"', 1, true) ~= nil, "current room in page state")
+  r.status.cleanDuration = 15; r.status.state = "FULL_CLEAN_RUNNING"
+  agent.SendStatus(r); advance(100); vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"elapsed":1[5-9]', 1) ~= nil, "cleaning time in page state")
+  r.status.cleanDuration = nil; r.status.state = "INACTIVE_CHARGED"
+  agent.SendStatus(r); advance(100); vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"elapsed":null', 1, true) ~= nil, "no timer when docked")
 end
 
 -- My Dyson tile shown under Comfort once

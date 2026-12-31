@@ -8,8 +8,8 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.4 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.15 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2026.12.30.5 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
+| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2026.12.30.16 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
 | Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.30.10 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
 
 ## Features
@@ -31,7 +31,7 @@ Only what was confirmed on real hardware is listed here.
 
 | Model | Type | Firmware | Driver version | Verified | Notes |
 |---|---|---|---|---|---|
-| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. On Dyson Vac Setup 2026.12.30.12: the My Dyson page tile shows live state in the Control4 app for Android and is listed under Comfort in its room by itself. Updates through this repo confirmed | Start, pause, dock and room cleaning from Control4 not confirmed yet (see below) |
+| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. On Dyson Vac Setup 2026.12.30.12: the My Dyson page tile shows live state in the Control4 app for Android and is listed under Comfort in its room by itself. Updates through this repo confirmed. From the My Dyson page: whole-home Start (Dyson Vac Setup 2026.12.30.12), a one-room clean and Dock (agent 2026.12.30.4, Dyson Vac Setup 2026.12.30.15) | Pause and resume not confirmed yet; room cleans only confirmed from the page (see below) |
 
 Control4 OS tested: 4.3.0
 
@@ -41,8 +41,8 @@ These follow the same cloud protocol but have not been confirmed on a robot yet.
 
 | Model / feature | Status | Notes |
 |---|---|---|
-| Start, Pause, Resume, Return to Dock | Untested | Commands `START`, `PAUSE`, `RESUME`, `ABORT` |
-| Room cleaning (room buttons, Clean Room commands) | Untested | Pressing a room button or sending a room command has not been confirmed to clean that room |
+| Pause, Resume | Untested | Commands `PAUSE`, `RESUME`. Start and Return to Dock are confirmed |
+| Room cleaning from room buttons and Clean Room commands | Partly tested | A one-room clean from the My Dyson page is confirmed; keypad room buttons and programming commands use the same path but were not tried |
 | Dyson 360 Heurist | Untested | Topic type `276` |
 | Dyson 360 Eye | Untested | Topic type `N223` |
 | Per-room cleaning mode | Untested | The mode is a saved per-room setting in Dyson's cloud. The agent changes it just before a room clean starts, so the MyDyson app shows the same mode afterwards. If that call fails, the clean still starts with the app's setting and Command Failed fires |

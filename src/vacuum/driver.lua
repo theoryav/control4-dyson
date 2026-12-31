@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2026.12.30.15"
+DRIVER_VERSION = "2026.12.30.16"
 
 require("hub_reporter")
 require("theory_updater")
@@ -206,6 +206,10 @@ function ApplyStatus(p)
 
   -- rooms (Vis Nav)
   S.currentRoom = p.CURRENT_ZONE or ""
+  -- cleaning time from the robot; restart the local count only when the robot sends a new value
+  local cd = tonumber(p.CLEAN_DURATION or "")
+  if cd ~= S.cleanDur then S.cleanDur = cd; S.cleanDurAt = os.time() end
+  S.estimate = tonumber(p.ESTIMATE or "")
   S.zones = {}
   for z in (p.ZONES or ""):gmatch("[^|]+") do S.zones[#S.zones + 1] = z end
   S.appModes = {}
@@ -623,6 +627,8 @@ function PanelJson()
     '"fault":' .. (f.fault and "true" or "false"),
     '"wholeHome":' .. (AllRoomsActive() and "true" or "false"),
     '"room":' .. JsonStr(S.currentRoom or ""),
+    '"elapsed":' .. ((f.session and S.cleanDur) and tostring(S.cleanDur + (f.cleaning and (os.time() - (S.cleanDurAt or os.time())) or 0)) or "null"),
+    '"estimate":' .. ((f.session and S.estimate) and tostring(S.estimate) or "null"),
     '"modes":[' .. table.concat(modes, ",") .. "]",
     '"rooms":[' .. table.concat(rooms, ",") .. "]",
     '"error":' .. JsonStr(err),

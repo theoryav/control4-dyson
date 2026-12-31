@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.4"
+DRIVER_VERSION = "2026.12.30.5"
 
 require("hub_reporter")
 require("theory_updater")
@@ -770,6 +770,7 @@ function SendStatus(r)
     CLEAN_MODE = tostring(r.status.currentCleaningMode or ""),
     FAULTS = Clean(FaultText(r.status)),
     ZONES = "", MAP = "", ZONE_MODES = "", ZONES_ACTIVE = "", CURRENT_ZONE = "",
+    CLEAN_DURATION = tostring(r.status.cleanDuration or ""), ESTIMATE = "",
   }
   if r.map then
     local z, zm, active, byId = {}, {}, {}, {}

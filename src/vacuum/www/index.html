@@ -93,9 +93,25 @@
   .btn svg { width: 22px; height: 22px; fill: currentColor; }
   .busy .btn.primary { opacity: .6; }
 
-  .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-    background: #3a2224; color: #ffb4ab; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90%; transition: all .25s; }
-  .toast.show { opacity: 1; transform: translateX(-50%); }
+  /* command status banner, laid over the robot graphic */
+  .stage { position: relative; width: 100%; display: flex; justify-content: center; }
+  .cmdbar { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); z-index: 2; display: none; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 16px;
+    font-size: 18px; font-weight: 700; line-height: 1.25; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+  .cmdbar.show { display: flex; animation: barIn .2s ease-out; }
+  @keyframes barIn { from { opacity: 0; transform: translateY(-40%); } }
+  .cmdbar .ic { flex: 0 0 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .cmdbar .tx { flex: 1; text-align: left; }
+  .cmdbar.sending { background: #1d5fd1; }
+  .cmdbar.sending .ic { border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .9s linear infinite; }
+  .cmdbar.ok { background: #18864f; }
+  .cmdbar.ok .ic::before { content: "\2713"; }
+  .cmdbar.error { background: #c62828; }
+  .cmdbar.error .ic::before { content: "!"; font-weight: 900; }
+  .cmdbar .x { display: none; flex: 0 0 auto; padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.25); font-size: 16px; font-weight: 700; }
+  .cmdbar.error .x { display: block; }
+  .timer { margin-top: 10px; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .timer small { display: block; font-size: 13px; font-weight: 600; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+  .est { color: var(--dim); font-size: 15px; margin-top: 4px; }
   .demo { position: fixed; top: 6px; right: 8px; font-size: 11px; color: var(--dim); }
 </style>
 </head>
@@ -108,9 +124,14 @@
 
 <main id="main">
   <section class="hero" id="hero">
-    <div class="robot"><div class="ring"></div><div class="body"></div></div>
+    <div class="stage">
+      <div class="robot"><div class="ring"></div><div class="body"></div></div>
+      <div class="cmdbar" id="cmdbar" role="status" aria-live="polite"><span class="ic"></span><span class="tx" id="cmdText"></span><button class="x" id="cmdClose">OK</button></div>
+    </div>
     <div class="state" id="state">Loading…</div>
     <div class="sub" id="sub"></div>
+    <div class="timer hidden" id="timer"><span id="timerText">00:00:00</span><small id="timerLabel">Cleaning time</small></div>
+    <div class="est hidden" id="est"></div>
     <div class="fault" id="fault"></div>
   </section>
 
@@ -132,7 +153,6 @@
   <button class="btn secondary" id="dock"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Dock</button>
   <button class="btn primary" id="go"><svg id="goIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="goText">Start</span></button>
 </footer>
-<div class="toast" id="toast"></div>
 
 <script>
 (function () {
@@ -152,9 +172,9 @@
   // command feedback: every press shows Sending, then the driver's answer
   var lastCmdN = null, lastCmdKey = "", waitTimer = null;
   function pressed() {
-    toast("Sending…");
+    bar("sending", "Sending to the robot…");
     clearTimeout(waitTimer);
-    waitTimer = setTimeout(function () { toast("No answer from the controller - try again"); }, 8000);
+    waitTimer = setTimeout(function () { bar("error", "No answer from the controller. Try again."); }, 8000);
   }
   function cmdFeedback() {
     var c = S && S.cmd;
@@ -165,7 +185,7 @@
     lastCmdKey = key; lastCmdN = c.n;
     if (c.status === "sending") return;
     clearTimeout(waitTimer);
-    toast(c.status === "error" ? "Not sent: " + c.text : c.text);
+    bar(c.status === "error" ? "error" : "ok", c.text);
   }
   function send(obj) {
     if (!HAS_C4) { demoCommand(obj); return; }
@@ -216,7 +236,9 @@
     lastSeq = st.seq;
     S = st;
     busyUntil = 0;
+    tBase = (typeof S.elapsed === "number") ? S.elapsed : null; tAt = Date.now();
     render();
+    tick();
     cmdFeedback();
     return true;
   }
@@ -228,7 +250,7 @@
   }
   window.onDataToUi = function () { receiveArgs("onDataToUi", arguments); };
   window.onVariable = function () { receiveArgs("onVariable", arguments); };
-  window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
+  window.onSendCommandError = function (m) { bar("error", "Could not reach the controller"); console.log(m); };
   window.onSubscribeToDataToUiError = function (m) { console.log("DataToUi subscribe error", m); send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
   window.onSubscribeToVariableError = function (n, m) { console.log("Variable subscribe error", n, m); send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
 
@@ -255,7 +277,7 @@
       var act = S.rooms.filter(function (r) { return r.active; }).map(function (r) { return r.name; });
       if (act.length) sub.push(act.join(", "));
     } else if (S.session && S.wholeHome) sub.push("Whole home");
-    if (S.session && S.room && S.cleaning) sub.push("now in " + S.room);
+    if (S.session && S.room && S.cleaning && sub.indexOf(S.room) < 0) sub.push("now in " + S.room);
     if (!S.session && S.defaultPower) sub.push("Default: " + S.defaultPower);
     $("sub").textContent = sub.join(" · ");
     $("fault").textContent = S.faults ? "Needs attention: " + S.faults : "Needs attention";
@@ -304,7 +326,7 @@
     $("hint").textContent = !S.online ? "The robot is offline. It reports in when it wakes up." :
       (tab === "rooms" && !S.session ? "Tap rooms to select them." : "");
 
-    if (S.error && S.error !== lastErr) { lastErr = S.error; if (!(S.cmd && S.cmd.status === "error")) toast(S.error); }
+    if (S.error && S.error !== lastErr) { lastErr = S.error; if (!(S.cmd && S.cmd.status === "error")) bar("error", S.error); }
     if (!S.error) lastErr = "";
   }
 
@@ -313,10 +335,32 @@
     return S.rooms.filter(function (r) { return selected[r.name]; }).map(function (r) { return r.name; });
   }
 
-  function toast(msg) {
-    var t = $("toast"); t.textContent = msg; t.className = "toast show";
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast"; }, 4000);
+  // sending: until the answer; ok: 5 s; error: until OK is tapped or the next press
+  function bar(kind, msg) {
+    var b = $("cmdbar"); $("cmdText").textContent = msg; b.className = "cmdbar show " + kind;
+    clearTimeout(toastTimer);
+    if (kind === "ok") toastTimer = setTimeout(hideBar, 5000);
   }
+  function hideBar() { clearTimeout(toastTimer); $("cmdbar").className = "cmdbar"; }
+  function toast(msg) { bar("error", msg); }
+
+  // clean timer: robot's cleaning time, counted on locally while cleaning
+  var tBase = null, tAt = 0;
+  function fmt(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  function tick() {
+    var show = S && S.session && tBase != null;
+    $("timer").className = "timer" + (show ? "" : " hidden");
+    if (show) {
+      var sec = tBase + (S.cleaning ? (Date.now() - tAt) / 1000 : 0);
+      $("timerText").textContent = fmt(sec);
+      $("timerLabel").textContent = S.cleaning ? "Cleaning time" : "Cleaning time (on hold)";
+    }
+    var est = S && S.session && S.estimate > 0;
+    $("est").className = "est" + (est ? "" : " hidden");
+    if (est) $("est").textContent = "Estimated total " + fmt(S.estimate).replace(/^00:/, "") ;
+  }
+  setInterval(tick, 1000);
 
   function busy() { busyUntil = Date.now() + 2500; render(); setTimeout(render, 2600); }
 
@@ -325,6 +369,7 @@
 
   document.addEventListener("click", function (e) {
     var el;
+    if (closest(e.target, "data-close") || e.target.id === "cmdClose") { hideBar(); return; }
     if ((el = closest(e.target, "data-tab"))) { if (!el.disabled) { tab = el.getAttribute("data-tab"); render(); } return; }
     if ((el = closest(e.target, "data-mode"))) {
       if (tab === "home") homeMode = el.getAttribute("data-mode"); else roomMode = el.getAttribute("data-mode");

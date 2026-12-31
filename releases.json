@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2026.12.30.16",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "My Dyson page: large status banner over the robot picture (sending, sent, failed) and a cleaning timer from the robot.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.16/my_dyson_agent.c4z",
+          "sha256": "bcf78951875ae493efed7683cb1ef4b976e7cdec109456a2d3f38882fd99846e"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2026.12.30.16",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2026.12.30.16/dyson_robot_vacuum.c4z",
+          "sha256": "ded08846a01351ee6d200983eb68c2820c0a7d25f484a7b39082047ad750407e"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.15",
       "status": "beta",
       "critical": false,
