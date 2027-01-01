@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.8",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "My Dyson page: robot picker for accounts with several robots; state symbol in the robot's light.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.6",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.8/dyson_robot_vacuum.c4z",
+          "sha256": "870cae859ea806e30595cc9965c5972679efb325303668f5fc9b9dc118735dab"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.7",
       "status": "beta",
       "critical": false,

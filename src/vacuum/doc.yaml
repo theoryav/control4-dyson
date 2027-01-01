@@ -113,6 +113,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.6: My Dyson page: when the account has more than one robot, tap the robot name to switch this driver to another one (same as the Dyson Robot property). The robot&rsquo;s light on the page shows the state symbol (play, pause, home, charging, returning, fault, offline) like the tile icons. Use Update Driver.'
 - '2027.01.01.5: My Dyson page: the Vis Nav brush bar spins (a moving spiral) while the robot cleans. Use Update Driver.'
 - '2027.01.01.4: New Dust Alert Level property (Moderate, Moderate high, High) for the Room Needs Cleaning event. New Bin Full event and BIN_FULL variable; the My Dyson page says Bin full. Use Update Driver.'
 - '2027.01.01.3: My Dyson page: cleaning mode buttons lined up, the default choice on its own row and the modes in equal columns. Use Update Driver.'

@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2027.01.01.5"
+DRIVER_VERSION = "2027.01.01.6"
 
 require("hub_reporter")
 require("theory_updater")
@@ -667,11 +667,12 @@ function ReceiveList(p)
   S.signedIn = p.SIGNED_IN == "1"
   local items, current = {}, nil
   S.items = {}
+  S.itemOrder = {}
   for line in tostring(p.ITEMS or ""):gmatch("[^|]+") do
     local name = line:gsub(",", " ")
     local sn = line:match("%[([^%]]+)%]$")
     items[#items + 1] = name
-    if sn then S.items[name] = sn end
+    if sn then S.items[name] = sn; S.itemOrder[#S.itemOrder + 1] = name end
     if sn == S.serial then current = name end
   end
   if #items == 0 then
@@ -704,6 +705,9 @@ local function JsonStr(s)
   end)
   return '"' .. s .. '"'
 end
+
+-- "Name - Model [serial]" -> "Name - Model" (serials stay off the page)
+function RobotLabel(item) return (tostring(item or ""):gsub("%s*%[[^%]]*%]%s*$", "")) end
 
 function PanelJson()
   local st, f = S.st, Flags(S.st)
@@ -745,6 +749,13 @@ function PanelJson()
     '"fault":' .. (f.fault and "true" or "false"),
     '"wholeHome":' .. (AllRoomsActive() and "true" or "false"),
     '"room":' .. JsonStr(S.currentRoom or ""),
+    '"robots":[' .. (function()
+      local t, cur = {}, 0
+      for i, n in ipairs(S.itemOrder or {}) do t[#t + 1] = JsonStr(RobotLabel(n)); if S.items[n] == S.serial then cur = i end end
+      S.robotIndex = cur
+      return table.concat(t, ",")
+    end)() .. "]",
+    '"robotIndex":' .. tostring(S.robotIndex or 0),
     '"art":' .. JsonStr(ArtKey()),
     '"elapsed":' .. ((f.session and S.cleanDur) and tostring(S.cleanDur + (f.cleaning and (os.time() - (S.cleanDurAt or os.time())) or 0)) or "null"),
     '"estimate":' .. ((f.session and S.estimate) and tostring(S.estimate) or "null"),
@@ -804,7 +815,8 @@ function PageCommand(tParams)
   LogCommand("Panel " .. action, tParams)
   S.cmd = { n = (S.cmd and S.cmd.n or 0) + 1, status = "sending", text = "Sending to the robot" }
   local errBefore = shown["Last Error"]
-  PanelCommand({ ACTION = action, MODE = tostring(PGet(tParams, "MODE") or ""), ROOMS = tostring(PGet(tParams, "ROOMS") or "") })
+  PanelCommand({ ACTION = action, MODE = tostring(PGet(tParams, "MODE") or ""), ROOMS = tostring(PGet(tParams, "ROOMS") or ""),
+    ROBOT = tostring(PGet(tParams, "ROBOT") or "") })
   -- a problem found here (no agent, no robot chosen, no room) is reported straight away
   if shown["Last Error"] ~= errBefore and S.cmd.status == "sending" then
     S.cmd.status = "error"; S.cmd.text = S.panelError and S.panelError.text or "Command failed"
@@ -824,6 +836,13 @@ function PanelCommand(p)
   elseif a == "TOGGLE" then ToggleCleanPause()
   elseif a == "ROOMS" then CleanRooms(p.ROOMS, mode or "Room setting")
   elseif a == "REFRESH" then Send("REFRESH"); PushPanels()
+  elseif a == "ROBOT" then
+    -- page robot picker: same as choosing Dyson Robot in Composer
+    local name = (S.itemOrder or {})[tonumber(p.ROBOT or "") or 0]
+    if not name then SetError("That robot is no longer on the account"); return end
+    C4:UpdateProperty("Dyson Robot", name)
+    OnPropertyChanged("Dyson Robot")
+    if S.cmd then S.cmd.status = "ok"; S.cmd.text = "Switched to " .. RobotLabel(name) end
   else SetError("Unknown panel command " .. a) end
 end
 

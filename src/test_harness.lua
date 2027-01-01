@@ -293,6 +293,13 @@ do
   check(vac._vars.BIN_FULL == "0", "bin full clears")
   vac.C4.FireEvent = oldFire
   r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
+  -- page robot picker
+  vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"robots":%["[^"]+"') ~= nil and not (vac._vars.PANEL_STATE or ""):find(SN, 1, true), "robot list on the page, without serials")
+  vac.ExecuteCommand("PANEL", { action = "ROBOT", robot = "1" }); advance(100)
+  check(vac.S.cmd.status == "ok" and vac.S.cmd.text:find("Switched to", 1, true), "page can pick a robot (" .. tostring(vac.S.cmd.text) .. ")")
+  vac.ExecuteCommand("PANEL", { action = "ROBOT", robot = "9" }); advance(100)
+  check(vac.S.cmd.status == "error", "unknown robot refused")
   -- every icon the driver can send is declared in driver.xml and present as a file
   local xml = io.open(ROOT .. "/vacuum/driver.xml"):read("*a")
   local missing = {}
