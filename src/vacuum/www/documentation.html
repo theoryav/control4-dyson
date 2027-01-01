@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vac Setup</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.6</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.7</p>
 <p>Controls one Dyson robot vacuum (360 Eye, 360 Heurist or 360 Vis Nav) through the <b>My Dyson Agent</b>. Gives you a Navigator button with live state icons, keypad buttons with LEDs, programming commands, events and variables.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
@@ -169,6 +169,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.7</td><td>Last cleaned on the room tiles also comes from Dyson&rsquo;s cleaning history, so it shows cleans started from the MyDyson app and cleans from before the driver was installed. Needs My Dyson Agent 2027.01.01.4. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.6</td><td>My Dyson page: when the account has more than one robot, tap the robot name to switch this driver to another one (same as the Dyson Robot property). The robot&rsquo;s light on the page shows the state symbol (play, pause, home, charging, returning, fault, offline) like the tile icons. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.5</td><td>My Dyson page: the Vis Nav brush bar spins (a moving spiral) while the robot cleans. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.4</td><td>New Dust Alert Level property (Moderate, Moderate high, High) for the Room Needs Cleaning event. New Bin Full event and BIN_FULL variable; the My Dyson page says Bin full. Use Update Driver.</td></tr>

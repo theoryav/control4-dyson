@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2027.01.01.3"
+DRIVER_VERSION = "2027.01.01.4"
 
 require("hub_reporter")
 require("theory_updater")
@@ -356,6 +356,42 @@ function LoadZones(r)
     end
     SendStatus(r)
     LoadDust(r)
+    LoadLastCleaned(r)
+  end)
+end
+
+-- ISO UTC time ("2027-01-01T16:53:25.123Z") to epoch seconds
+local function IsoEpoch(t)
+  local y, mo, d, h, mi, se = tostring(t or ""):match("^(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)")
+  if not y then return nil end
+  local utc = os.time({ year = tonumber(y), month = tonumber(mo), day = tonumber(d), hour = tonumber(h), min = tonumber(mi), sec = tonumber(se) })
+  local now = os.time()
+  return utc + (now - os.time(os.date("!*t", now)))   -- os.time() read the table as local time
+end
+
+-- last time each room was cleaned to the end, from the cleaning history (newest first)
+function LoadLastCleaned(r)
+  if not S.token or r.type ~= "277" then return end
+  Api("GET", "/v1/" .. r.serial .. "/clean-maps", nil, function(ok, code, j)
+    if code == 401 then TokenRejected(); return end
+    if not ok or type(j) ~= "table" then return end
+    local last = {}
+    for _, c in ipairs(j) do
+      if type(c) == "table" and type(c.zoneStatus) == "table" then
+        local ended
+        for _, e in ipairs(type(c.cleanTimeline) == "table" and c.cleanTimeline or {}) do
+          if type(e) == "table" and (e.eventName == "CLEAN_ENDED" or (e.eventName == "RUN_ENDED" and not ended)) then ended = IsoEpoch(e.time) or ended end
+        end
+        for _, zs in ipairs(c.zoneStatus) do
+          if type(zs) == "table" and zs.cleanStatus == "CLEAN_COMPLETE" and zs.zoneId ~= nil and ended then
+            local id = tostring(zs.zoneId)
+            if not last[id] or ended > last[id] then last[id] = ended end
+          end
+        end
+      end
+    end
+    r.lastCleaned = last
+    SendStatus(r)
   end)
 end
 
@@ -751,7 +787,7 @@ function HandleMessage(r, topic, payload)
   if m.state and m.state ~= r.status.state then
     pcall(HubReporter.Log, "info", Clean(r.name) .. " state " .. tostring(r.status.state) .. " -> " .. tostring(m.state))
     if tostring(m.state):find("^INACTIVE") and not tostring(r.status.state or ""):find("^INACTIVE") then
-      C4:SetTimer(60000, function() pcall(LoadDust, r) end)   -- predictions change after a clean
+      C4:SetTimer(60000, function() pcall(LoadDust, r); pcall(LoadLastCleaned, r) end)   -- both change after a clean
     end
   end
   if m.state then
@@ -803,7 +839,7 @@ function SendStatus(r)
     FAULTS = Clean(FaultText(r.status)),
     ZONES = "", MAP = "", ZONE_MODES = "", ZONES_ACTIVE = "", CURRENT_ZONE = "",
     CLEAN_DURATION = tostring(r.status.cleanDuration or ""), ESTIMATE = "",
-    ZONE_ICONS = "", ZONE_DUST = "", ZONE_CLEAN = "",
+    ZONE_ICONS = "", ZONE_DUST = "", ZONE_CLEAN = "", ZONE_LAST = "",
   }
   if r.map then
     local z, zm, active, byId = {}, {}, {}, {}
@@ -829,7 +865,7 @@ function SendStatus(r)
     end
     p.ZONES_ACTIVE = table.concat(active, "|")
     -- room icon type, dust prediction (mg) and this clean's per-room status
-    local ic, du, cs, zsById = {}, {}, {}, {}
+    local ic, du, cs, zsById, la = {}, {}, {}, {}, {}
     if type(st.zoneStatus) == "table" then
       for i, zs in ipairs(st.zoneStatus) do
         if type(zs) == "table" and zs.cleanStatus then
@@ -843,8 +879,10 @@ function SendStatus(r)
       local mg = r.dust and r.dust[zz.id]
       if mg then du[#du + 1] = zz.name .. "=" .. string.format("%.1f", mg) end
       if zsById[zz.id] then cs[#cs + 1] = zz.name .. "=" .. zsById[zz.id] end
+      if r.lastCleaned and r.lastCleaned[zz.id] then la[#la + 1] = zz.name .. "=" .. r.lastCleaned[zz.id] end
     end
     p.ZONE_ICONS, p.ZONE_DUST, p.ZONE_CLEAN = table.concat(ic, "|"), table.concat(du, "|"), table.concat(cs, "|")
+    p.ZONE_LAST = table.concat(la, "|")
     -- room the robot is in now (reported while it moves around the map)
     local here = st.zoneId or st.newZoneId
     if here ~= nil then p.CURRENT_ZONE = byId[tostring(here)] or "" end

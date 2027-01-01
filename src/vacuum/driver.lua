@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2027.01.01.6"
+DRIVER_VERSION = "2027.01.01.7"
 
 require("hub_reporter")
 require("theory_updater")
@@ -178,6 +178,14 @@ function ApplyRooms(p, st, f)
   end
   if next(dust) then S.dustLoaded = true end
   for _, n in ipairs(S.zones) do SetVar("ROOM_DUST_" .. RoomVarName(n), DustLevel(dust[n])) end
+
+  -- last cleaned from Dyson's history; keep whichever is newer than our own record
+  local changed = false
+  for n, v in pairs(Pairs(p.ZONE_LAST)) do
+    local t = tonumber(v)
+    if t and (not S.lastCleaned[n] or t > S.lastCleaned[n]) then S.lastCleaned[n] = t; changed = true end
+  end
+  if changed then SaveLastCleaned() end
 
   local cs = Pairs(p.ZONE_CLEAN)
   local prev = S.roomStatus or {}

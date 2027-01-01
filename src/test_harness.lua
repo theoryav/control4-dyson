@@ -293,6 +293,11 @@ do
   check(vac._vars.BIN_FULL == "0", "bin full clears")
   vac.C4.FireEvent = oldFire
   r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
+  -- last cleaned from the cleaning history
+  r.lastCleaned = { ["2"] = 1798800000 }
+  agent.SendStatus(r); advance(100)
+  check(vac.S.lastCleaned["Room B"] == 1798800000, "last cleaned from history reaches the vacuum")
+  check(agent.IsoEpoch == nil, "helper stays local")
   -- page robot picker
   vac.PushPanels()
   check((vac._vars.PANEL_STATE or ""):find('"robots":%["[^"]+"') ~= nil and not (vac._vars.PANEL_STATE or ""):find(SN, 1, true), "robot list on the page, without serials")

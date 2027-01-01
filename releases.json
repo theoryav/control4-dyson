@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.9",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Last cleaned per room from Dyson's cleaning history.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2027.01.01.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.9/my_dyson_agent.c4z",
+          "sha256": "0d0a3f34721d37f9bf115d35abd4de4050f082d699a007757515e1627ce8528a"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.9/dyson_robot_vacuum.c4z",
+          "sha256": "23865975135599351eae05de8e77d4034d64c78dbfda25af71a7df92cf095a42"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.8",
       "status": "beta",
       "critical": false,
