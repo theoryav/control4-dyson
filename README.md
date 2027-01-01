@@ -63,7 +63,7 @@ Only what was confirmed on real hardware is listed here.
 
 | Model | Type | Firmware | Driver version | Verified | Notes |
 |---|---|---|---|---|---|
-| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. On Dyson Vac Setup 2026.12.30.12: the My Dyson page tile shows live state in the Control4 app for Android and is listed under Comfort in its room by itself. Updates through this repo confirmed. From the My Dyson page: whole-home Start (Dyson Vac Setup 2026.12.30.12), a one-room clean and Dock (agent 2026.12.30.4, Dyson Vac Setup 2026.12.30.15) | Pause and resume not confirmed yet; room cleans only confirmed from the page (see below) |
+| Dyson 360 Vis Nav (RB03) | Robot vacuum | RB03PR.01.08.006.5079 | 2026.12.30.1 | Sign-in with the emailed code, robot found on the account, secure cloud connection, live state and battery, rooms loaded from the saved map. On Dyson Vac Setup 2026.12.30.12: the My Dyson page tile shows live state in the Control4 app for Android and is listed under Comfort in its room by itself. Updates through this repo confirmed. From the My Dyson page: whole-home Start (Dyson Vac Setup 2026.12.30.12), a one-room clean and Dock (agent 2026.12.30.4, Dyson Vac Setup 2026.12.30.15). Room tiles with room icons, Dyson dust predictions and last cleaned from the cleaning history (agent 2027.01.01.4, Dyson Vac Setup 2027.01.01.7). Model picture and state icons on both tiles (Dyson Vac Setup 2026.12.31.1) | Pause and resume not confirmed yet; room cleans only confirmed from the page (see below) |
 
 Control4 OS tested: 4.3.0
 
