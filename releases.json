@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.6",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Dust Alert Level property; Bin Full event and variable.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.6/dyson_robot_vacuum.c4z",
+          "sha256": "f58ec42d7f98689e3ea105f8743cbe8b45c67c332a00c6545e15dbf6acb4680a"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.5",
       "status": "beta",
       "critical": false,

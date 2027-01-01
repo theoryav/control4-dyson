@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2027.01.01.3"
+DRIVER_VERSION = "2027.01.01.4"
 
 require("hub_reporter")
 require("theory_updater")
@@ -171,7 +171,8 @@ function ApplyRooms(p, st, f)
       if b ~= "" and a ~= b then
         SetVar("ROOM_EVENT_NAME", n); SetVar("ROOM_EVENT_DUST_LEVEL", b)
         Fire("Room Dust Level Changed")
-        if DUST_RANK[b] >= 3 and DUST_RANK[a] < 3 then Fire("Room Needs Cleaning") end
+        local alert = DUST_RANK[Prop("Dust Alert Level")] or 3
+        if DUST_RANK[b] >= alert and DUST_RANK[a] < alert then Fire("Room Needs Cleaning") end
       end
     end
   end
@@ -200,6 +201,12 @@ function ApplyRooms(p, st, f)
     end
   end
   S.roomStatus = cs
+end
+
+-- bin full: the robot reports it as a fault (360 Heurist: AIRWAYS; others: a fault code that names the bin)
+function BinFull(st)
+  local t = tostring(st and st.faults or ""):lower()
+  return t:find("airways", 1, true) ~= nil or t:find("bin", 1, true) ~= nil
 end
 
 function RoomVarName(n) return (tostring(n):upper():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")) end
@@ -326,6 +333,7 @@ function ApplyStatus(p)
   SetVar("IS_DOCKED", f.docked and "1" or "0")
   SetVar("IS_ONLINE", st.online and "1" or "0")
   SetVar("HAS_FAULT", f.fault and "1" or "0")
+  SetVar("BIN_FULL", BinFull(st) and "1" or "0")
   SetVar("POWER_MODE", PowerText(st.power ~= "" and st.power or st.defpower, st.type))
 
   -- events (only once we have a previous state to compare with)
@@ -345,6 +353,7 @@ function ApplyStatus(p)
       if f.docked and not pf.docked then Fire("Docked") end
     end
     if f.fault and not pf.fault then Fire("Fault") end
+    if BinFull(st) and not BinFull(prev) then Fire("Bin Full") end
     if not f.fault and pf.fault then Fire("Fault Cleared") end
   end
   local low = tonumber(Prop("Low Battery Level")) or 20
@@ -728,6 +737,7 @@ function PanelJson()
     '"power":' .. JsonStr(PowerText(st.power ~= "" and st.power or st.defpower, st.type)),
     '"defaultPower":' .. JsonStr(PowerText(st.defpower, st.type)),
     '"faults":' .. JsonStr(st.faults or ""),
+    '"binFull":' .. (BinFull(st) and "true" or "false"),
     '"cleaning":' .. (f.cleaning and "true" or "false"),
     '"paused":' .. (f.paused and "true" or "false"),
     '"session":' .. (f.session and "true" or "false"),
@@ -1031,7 +1041,7 @@ function OnDriverInit()
     { "IS_CLEANING", "0", "BOOL" }, { "IS_PAUSED", "0", "BOOL" }, { "IS_DOCKED", "0", "BOOL" },
     { "IS_ONLINE", "0", "BOOL" }, { "HAS_FAULT", "0", "BOOL" }, { "POWER_MODE", "", "STRING" },
     { "PANEL_STATE", "{}", "STRING" },
-    { "ROOM_EVENT_NAME", "", "STRING" }, { "ROOM_EVENT_DUST_LEVEL", "", "STRING" },
+    { "BIN_FULL", "0", "BOOL" }, { "ROOM_EVENT_NAME", "", "STRING" }, { "ROOM_EVENT_DUST_LEVEL", "", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end

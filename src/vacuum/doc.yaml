@@ -26,6 +26,7 @@ properties:
   Cleaning Power: Suction mode in use.
   Faults: Active faults, or None.
   Default Power Mode: 'Robot''s default suction: 360 Eye Quiet/Max; 360 Heurist Quiet/High/Max; 360 Vis Nav Auto/Quick/Quiet/Boost. Changing it updates the robot (same as the MyDyson app).'
+  Dust Alert Level: 'Dyson dust prediction level at which a room fires Room Needs Cleaning: Moderate (20 mg or more), Moderate high (200 mg or more, default) or High (500 mg or more).'
   Robot Picture: 'Match Model (default): the My Dyson page and both tiles show a drawing of the robot model (360 Vis Nav so far; other models use the generic robot). Generic: the round robot.'
   Navigator Tap Action: What a Navigator tap does (see above).
   Low Battery Level: Battery % at which the Battery Low event fires (5-50, default 20).
@@ -64,7 +65,8 @@ events:
   Room Cleaning Started: The robot starts cleaning a room. ROOM_EVENT_NAME holds the room.
   Room Cleaning Finished: The robot finishes a room (not when the clean is stopped). ROOM_EVENT_NAME holds the room; its last cleaned time on the My Dyson page is updated.
   Room Dust Level Changed: Dyson's dust prediction for a room moves to another level. ROOM_EVENT_NAME and ROOM_EVENT_DUST_LEVEL hold the room and the new level.
-  Room Needs Cleaning: A room's dust prediction reaches Moderate high or High. ROOM_EVENT_NAME holds the room.
+  Room Needs Cleaning: A room's dust prediction reaches the Dust Alert Level. ROOM_EVENT_NAME holds the room.
+  Bin Full: The robot reports a full bin (it sends this as a fault). BIN_FULL is true until it is emptied.
   Cleaning Started: A clean starts.
   Cleaning Paused: The clean is paused.
   Cleaning Resumed: A paused clean carries on.
@@ -79,6 +81,7 @@ events:
   Came Online: The robot connects to the Dyson cloud.
   Command Failed: A command could not be sent or the robot refused it. Last Error says why.
 variables:
+  BIN_FULL: True while the robot reports a full bin.
   ROOM_EVENT_NAME: Room of the last room event.
   ROOM_EVENT_DUST_LEVEL: Dust level of that room at the event (Low, Moderate, Moderate high, High).
   STATE: Dyson's own state code, for example FULL_CLEAN_RUNNING.
@@ -110,6 +113,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.4: New Dust Alert Level property (Moderate, Moderate high, High) for the Room Needs Cleaning event. New Bin Full event and BIN_FULL variable; the My Dyson page says Bin full. Use Update Driver.'
 - '2027.01.01.3: My Dyson page: cleaning mode buttons lined up, the default choice on its own row and the modes in equal columns. Use Update Driver.'
 - '2027.01.01.2: Room tiles on the My Dyson page show a room-type icon, Dyson&rsquo;s dust prediction (a coloured ring and Moderate / Moderate high / High dust) and when the room was last cleaned, in a one-column list. New events Room Cleaning Started, Room Cleaning Finished, Room Dust Level Changed and Room Needs Cleaning, variables ROOM_EVENT_NAME, ROOM_EVENT_DUST_LEVEL and one ROOM_DUST_&lt;room&gt; per room. Needs My Dyson Agent 2027.01.01.3. Use Update Driver.'
 - '2027.01.01.1: The 360 Vis Nav drawing is turned roller-up, as the MyDyson app shows it, on the My Dyson page and both tiles. Use Update Driver.'

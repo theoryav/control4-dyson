@@ -324,7 +324,7 @@
     if (S.session && S.room && S.cleaning && sub.indexOf(S.room) < 0) sub.push("now in " + S.room);
     if (!S.session && S.defaultPower) sub.push("Default: " + S.defaultPower);
     $("sub").textContent = sub.join(" · ");
-    $("fault").textContent = S.faults ? "Needs attention: " + S.faults : "Needs attention";
+    $("fault").textContent = S.binFull ? "Bin full: empty the bin" : (S.faults ? "Needs attention: " + S.faults : "Needs attention");
 
     var hasRooms = S.rooms && S.rooms.length > 0;
     $("roomsTab").disabled = !hasRooms;

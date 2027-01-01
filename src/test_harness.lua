@@ -284,6 +284,13 @@ do
   check(hasFin and vac.S.lastCleaned["Room A"] ~= nil, "room finish event and last cleaned saved")
   vac.PushPanels()
   check((vac._vars.PANEL_STATE or ""):find('"last":%d+') ~= nil, "last cleaned reaches the page")
+  fired = {}
+  r.status.activeFaults = { { faultCode = "BIN_FULL" } }
+  agent.SendStatus(r); advance(100)
+  check(table.concat(fired, ","):find("Bin Full", 1, true) and vac._vars.BIN_FULL == "1", "bin full event and variable (" .. table.concat(fired, ",") .. ")")
+  r.status.activeFaults = {}
+  agent.SendStatus(r); advance(100)
+  check(vac._vars.BIN_FULL == "0", "bin full clears")
   vac.C4.FireEvent = oldFire
   r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
   -- every icon the driver can send is declared in driver.xml and present as a file

@@ -6,7 +6,7 @@
 	<model>Dyson Vac Setup</model>
 	<created>10/26/2026 12:00</created>
 	<modified>12/31/2026 17:00</modified>
-	<version>2027010103</version>
+	<version>2027010104</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -286,7 +286,12 @@
 		<event>
 			<id>17</id>
 			<name>Room Needs Cleaning</name>
-			<description>A room's predicted dust reached Moderate high or High (ROOM_EVENT_NAME)</description>
+			<description>A room's predicted dust reached the Dust Alert Level (ROOM_EVENT_NAME)</description>
+		</event>
+		<event>
+			<id>18</id>
+			<name>Bin Full</name>
+			<description>The robot reports its bin is full (see BIN_FULL)</description>
 		</event>
 	</events>
 	<connections>
@@ -633,6 +638,16 @@
 				<name>Default Power Mode</name>
 				<type>DYNAMIC_LIST</type>
 				<default></default>
+			</property>
+			<property>
+				<name>Dust Alert Level</name>
+				<type>LIST</type>
+				<items>
+					<item>Moderate</item>
+					<item>Moderate high</item>
+					<item>High</item>
+				</items>
+				<default>Moderate high</default>
 			</property>
 			<property>
 				<name>Robot Picture</name>
