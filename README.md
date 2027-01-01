@@ -25,6 +25,10 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 - **Debug Mode:** off by default, and turns itself off after 10 minutes.
 - **Updates from this repo**, and reports to the THEORY Driver Hub when it is installed (see below).
 
+## Cloud API reference
+
+[docs/API.md](docs/API.md) lists every Dyson cloud address and live-link message these drivers use or know of, what each returns, and which were confirmed on a real robot.
+
 ## Graphics
 
 ### Icons
