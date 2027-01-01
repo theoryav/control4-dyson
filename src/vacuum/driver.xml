@@ -6,7 +6,7 @@
 	<model>Dyson Vac Setup</model>
 	<created>10/26/2026 12:00</created>
 	<modified>12/31/2026 17:00</modified>
-	<version>2027010101</version>
+	<version>2027010102</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -267,6 +267,26 @@
 			<id>13</id>
 			<name>Command Failed</name>
 			<description>A command could not be sent (see Last Error)</description>
+		</event>
+		<event>
+			<id>14</id>
+			<name>Room Cleaning Started</name>
+			<description>The robot started cleaning a room (ROOM_EVENT_NAME)</description>
+		</event>
+		<event>
+			<id>15</id>
+			<name>Room Cleaning Finished</name>
+			<description>The robot finished a room (ROOM_EVENT_NAME); its last cleaned time is updated</description>
+		</event>
+		<event>
+			<id>16</id>
+			<name>Room Dust Level Changed</name>
+			<description>A room's predicted dust level changed (ROOM_EVENT_NAME, ROOM_EVENT_DUST_LEVEL)</description>
+		</event>
+		<event>
+			<id>17</id>
+			<name>Room Needs Cleaning</name>
+			<description>A room's predicted dust reached Moderate high or High (ROOM_EVENT_NAME)</description>
 		</event>
 	</events>
 	<connections>

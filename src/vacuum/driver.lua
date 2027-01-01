@@ -9,7 +9,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2027.01.01.1"
+DRIVER_VERSION = "2027.01.01.2"
 
 require("hub_reporter")
 require("theory_updater")
@@ -140,6 +140,85 @@ RETURNING = { FULL_CLEAN_FINISHED = 1, FULL_CLEAN_ABORTED = 1, FULL_CLEAN_ABANDO
   MAPPING_FINISHED = 1, MAPPING_ABORTED = 1, MAPPING_NEEDS_CHARGE = 1, ABORTED = 1 }
 CHARGING = { INACTIVE_CHARGING = 1, FULL_CLEAN_CHARGING = 1, MAPPING_CHARGING = 1 }
 
+-- dust prediction (milligrams Dyson expects in a room) to words; our own bands
+function DustLevel(mg)
+  if mg == nil then return "" end
+  if mg < 20 then return "Low" elseif mg < 200 then return "Moderate" elseif mg < 500 then return "Moderate high" end
+  return "High"
+end
+local DUST_RANK = { [""] = 0, Low = 1, Moderate = 2, ["Moderate high"] = 3, High = 4 }
+
+local function Pairs(str)
+  local t = {}
+  for pair in (str or ""):gmatch("[^|]+") do
+    local n, v = pair:match("^(.-)=(.*)$")
+    if n then t[n] = v end
+  end
+  return t
+end
+
+-- per-room data from the agent: icon type, dust prediction, this clean's room status
+function ApplyRooms(p, st, f)
+  S.lastCleaned = S.lastCleaned or {}
+  S.roomIcons = Pairs(p.ZONE_ICONS)
+  local dust = {}
+  for n, v in pairs(Pairs(p.ZONE_DUST)) do dust[n] = tonumber(v) end
+  local prevDust = S.roomDust or {}
+  S.roomDust = dust
+  if S.haveState and S.dustLoaded then
+    for _, n in ipairs(S.zones) do
+      local a, b = DustLevel(prevDust[n]), DustLevel(dust[n])
+      if b ~= "" and a ~= b then
+        SetVar("ROOM_EVENT_NAME", n); SetVar("ROOM_EVENT_DUST_LEVEL", b)
+        Fire("Room Dust Level Changed")
+        if DUST_RANK[b] >= 3 and DUST_RANK[a] < 3 then Fire("Room Needs Cleaning") end
+      end
+    end
+  end
+  if next(dust) then S.dustLoaded = true end
+  for _, n in ipairs(S.zones) do SetVar("ROOM_DUST_" .. RoomVarName(n), DustLevel(dust[n])) end
+
+  local cs = Pairs(p.ZONE_CLEAN)
+  local prev = S.roomStatus or {}
+  local aborted = (st.state or ""):find("ABORT") or (st.state or ""):find("ABANDON")
+  for _, n in ipairs(S.zones) do
+    local a, b = prev[n] or "", cs[n] or ""
+    if b == "CLEAN_IN_PROGRESS" and a ~= "CLEAN_IN_PROGRESS" then
+      SetVar("ROOM_EVENT_NAME", n); SetVar("ROOM_EVENT_DUST_LEVEL", DustLevel(dust[n]))
+      Fire("Room Cleaning Started")
+    elseif a == "CLEAN_IN_PROGRESS" and b ~= "CLEAN_IN_PROGRESS" and b ~= "CLEAN_PENDING" then
+      -- the room list drops out for a moment on some state changes: only an end counts then
+      if b ~= "" or not f.session then
+        if not aborted then
+          S.lastCleaned[n] = os.time(); SaveLastCleaned()
+          SetVar("ROOM_EVENT_NAME", n); SetVar("ROOM_EVENT_DUST_LEVEL", DustLevel(dust[n]))
+          Fire("Room Cleaning Finished")
+        end
+      else
+        cs[n] = a   -- keep it in progress
+      end
+    end
+  end
+  S.roomStatus = cs
+end
+
+function RoomVarName(n) return (tostring(n):upper():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")) end
+
+-- one dust variable per room (added as rooms appear; never removed while the driver runs)
+function EnsureRoomVars()
+  S.roomVars = S.roomVars or {}
+  for _, n in ipairs(S.zones) do
+    local v = "ROOM_DUST_" .. RoomVarName(n)
+    if not S.roomVars[v] then S.roomVars[v] = true; pcall(C4.AddVariable, C4, v, "", "STRING", true, false) end
+  end
+end
+
+function SaveLastCleaned()
+  local t = {}
+  for n, v in pairs(S.lastCleaned) do t[#t + 1] = n .. "=" .. v end
+  C4:PersistSetValue("LastCleaned", table.concat(t, "|"))
+end
+
 function StateText(s)
   if s == nil or s == "" then return "Unknown" end
   if TEXT[s] then return TEXT[s] end
@@ -235,6 +314,8 @@ function ApplyStatus(p)
   end
   UpdateRoomSlots()
   EnsureRoomBindings()
+  EnsureRoomVars()
+  ApplyRooms(p, st, f)
 
   -- variables
   SetVar("STATE", st.state)
@@ -388,6 +469,11 @@ end
 -- rooms: Composer slots and dynamic keypad links
 ---------------------------------------------------------------------------
 function LoadRoomData()
+  S.lastCleaned = {}
+  local lc = C4:PersistGetValue("LastCleaned")
+  if type(lc) == "string" then
+    for n, v in pairs(Pairs(lc)) do S.lastCleaned[n] = tonumber(v) end
+  end
   local m = C4:PersistGetValue("RoomModes")
   if type(m) == "string" then
     for pair in m:gmatch("[^|]+") do
@@ -620,6 +706,10 @@ function PanelJson()
       '"active":' .. (RoomActive(n) and "true" or "false"),
       '"mode":' .. JsonStr((mine and mine ~= "App setting") and mine or ""),
       '"app":' .. JsonStr(POWER_TEXT[S.appModes[n] or ""] or ""),
+      '"icon":' .. JsonStr((S.roomIcons or {})[n] or ""),
+      '"dust":' .. JsonStr(DustLevel((S.roomDust or {})[n])),
+      '"mg":' .. (((S.roomDust or {})[n]) and string.format("%.1f", S.roomDust[n]) or "null"),
+      '"last":' .. tostring(((S.lastCleaned or {})[n]) or "null"),
     }, ",") .. "}"
   end
   local modes = {}
@@ -941,6 +1031,7 @@ function OnDriverInit()
     { "IS_CLEANING", "0", "BOOL" }, { "IS_PAUSED", "0", "BOOL" }, { "IS_DOCKED", "0", "BOOL" },
     { "IS_ONLINE", "0", "BOOL" }, { "HAS_FAULT", "0", "BOOL" }, { "POWER_MODE", "", "STRING" },
     { "PANEL_STATE", "{}", "STRING" },
+    { "ROOM_EVENT_NAME", "", "STRING" }, { "ROOM_EVENT_DUST_LEVEL", "", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end

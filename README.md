@@ -8,8 +8,8 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2027.01.01.2 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2027.01.01.1 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2027.01.01.3 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
+| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2027.01.01.2 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
 | Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2026.12.31.2 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
 
 ## Features
@@ -40,6 +40,12 @@ The **Robot Picture** property on Dyson Vac Setup chooses the picture on the My 
 To add a model: draw `icons/<key>_<state>_<70|90|300>.png` for the eight states (docked, charging, cleaning, returning, paused, idle, fault, offline), add those states to both `navigator_display_option` blocks in `driver.xml`, add the cloud product type to `MODEL_ART` in `driver.lua`, and add its page drawing to `index.html`.
 
 ![My Dyson page with the 360 Vis Nav picture](docs/my-dyson-page-visnav.png)
+
+### Room tiles
+
+![Room tiles with room icons, dust predictions and last cleaned](docs/my-dyson-rooms.png)
+
+On the Rooms tab each room shows a room-type icon, Dyson's dust prediction for it (a coloured ring and "Moderate", "Moderate high" or "High dust") and when it was last cleaned. Dust levels are bands of the milligrams Dyson predicts: under 20 Low, under 200 Moderate, under 500 Moderate high, otherwise High. Last cleaned is recorded by the driver when the robot finishes a room. Names are examples.
 
 ### My Dyson page
 

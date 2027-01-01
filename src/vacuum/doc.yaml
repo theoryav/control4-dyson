@@ -61,6 +61,10 @@ commands:
   Set Power Mode: Sets the robot's default suction mode.
   Refresh Status: Asks the robot for its full status.
 events:
+  Room Cleaning Started: The robot starts cleaning a room. ROOM_EVENT_NAME holds the room.
+  Room Cleaning Finished: The robot finishes a room (not when the clean is stopped). ROOM_EVENT_NAME holds the room; its last cleaned time on the My Dyson page is updated.
+  Room Dust Level Changed: Dyson's dust prediction for a room moves to another level. ROOM_EVENT_NAME and ROOM_EVENT_DUST_LEVEL hold the room and the new level.
+  Room Needs Cleaning: A room's dust prediction reaches Moderate high or High. ROOM_EVENT_NAME holds the room.
   Cleaning Started: A clean starts.
   Cleaning Paused: The clean is paused.
   Cleaning Resumed: A paused clean carries on.
@@ -75,6 +79,8 @@ events:
   Came Online: The robot connects to the Dyson cloud.
   Command Failed: A command could not be sent or the robot refused it. Last Error says why.
 variables:
+  ROOM_EVENT_NAME: Room of the last room event.
+  ROOM_EVENT_DUST_LEVEL: Dust level of that room at the event (Low, Moderate, Moderate high, High).
   STATE: Dyson's own state code, for example FULL_CLEAN_RUNNING.
   STATE_TEXT: State in words, as in State.
   BATTERY_LEVEL: Battery level in percent.
@@ -104,6 +110,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.2: Room tiles on the My Dyson page show a room-type icon, Dyson&rsquo;s dust prediction (a coloured ring and Moderate / Moderate high / High dust) and when the room was last cleaned, in a one-column list. New events Room Cleaning Started, Room Cleaning Finished, Room Dust Level Changed and Room Needs Cleaning, variables ROOM_EVENT_NAME, ROOM_EVENT_DUST_LEVEL and one ROOM_DUST_&lt;room&gt; per room. Needs My Dyson Agent 2027.01.01.3. Use Update Driver.'
 - '2027.01.01.1: The 360 Vis Nav drawing is turned roller-up, as the MyDyson app shows it, on the My Dyson page and both tiles. Use Update Driver.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: New Robot Picture property: Match Model (default) shows a drawing of the robot model on the My Dyson page and both tiles, in every state; Generic keeps the round robot. Drawn so far: 360 Vis Nav; other models use the generic robot. Generic tile icons redrawn in the same line style. Use Update Driver.'

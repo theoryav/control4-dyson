@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2027.01.01.2"
+DRIVER_VERSION = "2027.01.01.3"
 
 require("hub_reporter")
 require("theory_updater")
@@ -337,7 +337,7 @@ function LoadZones(r)
     if best then
       local zones = {}
       for _, z in ipairs(best.zones or {}) do
-        if z.id then zones[#zones + 1] = { id = tostring(z.id), name = Clean(z.name ~= "" and z.name or ("Zone " .. z.id)) } end
+        if z.id then zones[#zones + 1] = { id = tostring(z.id), name = Clean(z.name ~= "" and z.name or ("Zone " .. z.id)), icon = Clean(z.icon or "") } end
       end
       local modes = {}
       for _, zp in ipairs(type(best.zoneProperties) == "table" and best.zoneProperties or {}) do
@@ -354,6 +354,31 @@ function LoadZones(r)
       }
       Dbg("Map", best.id, "zones", #zones)
     end
+    SendStatus(r)
+    LoadDust(r)
+  end)
+end
+
+-- Dyson's dust prediction per room (recommended cleans): total milligrams per zone id
+function LoadDust(r)
+  if not S.token or r.type ~= "277" then return end
+  r.dustAt = os.time()
+  Api("GET", "/v1/app/" .. r.serial .. "/recommended-cleans", nil, function(ok, code, j)
+    if code == 401 then TokenRejected(); return end
+    if not ok or type(j) ~= "table" then return end
+    local dust = {}
+    for _, m in ipairs(j) do
+      if type(m) == "table" and (not r.map or m.persistentMapId == r.map.id) and type(m.zonePredictions) == "table" then
+        for _, zp in ipairs(m.zonePredictions) do
+          if type(zp) == "table" and zp.zoneId ~= nil and type(zp.zoneDustMilligrams) == "table" then
+            for _, w in ipairs(zp.zoneDustMilligrams) do
+              if type(w) == "table" and w.name == "total" and tonumber(w.weight) then dust[tostring(zp.zoneId)] = tonumber(w.weight) end
+            end
+          end
+        end
+      end
+    end
+    r.dust = dust
     SendStatus(r)
   end)
 end
@@ -653,7 +678,10 @@ function HandleMqtt(r, typ, flags, body)
       SendMqtt(r, string.char(0xC0, 0x00))
     end, true)
     -- refresh the full state every 10 minutes as a safety net
-    r.pollTimer = C4:SetTimer(600000, function() RequestState(r) end, true)
+    r.pollTimer = C4:SetTimer(600000, function()
+      RequestState(r)
+      if os.time() - (r.dustAt or 0) > 3600 then pcall(LoadDust, r) end   -- dust predictions hourly
+    end, true)
   elseif typ == 9 then -- SUBACK
     r.lastRx = os.time()
     RequestState(r)
@@ -722,6 +750,9 @@ function HandleMessage(r, topic, payload)
   end
   if m.state and m.state ~= r.status.state then
     pcall(HubReporter.Log, "info", Clean(r.name) .. " state " .. tostring(r.status.state) .. " -> " .. tostring(m.state))
+    if tostring(m.state):find("^INACTIVE") and not tostring(r.status.state or ""):find("^INACTIVE") then
+      C4:SetTimer(60000, function() pcall(LoadDust, r) end)   -- predictions change after a clean
+    end
   end
   if m.state then
     for _, k in ipairs(RESET_KEYS) do r.status[k] = nil end
@@ -772,6 +803,7 @@ function SendStatus(r)
     FAULTS = Clean(FaultText(r.status)),
     ZONES = "", MAP = "", ZONE_MODES = "", ZONES_ACTIVE = "", CURRENT_ZONE = "",
     CLEAN_DURATION = tostring(r.status.cleanDuration or ""), ESTIMATE = "",
+    ZONE_ICONS = "", ZONE_DUST = "", ZONE_CLEAN = "",
   }
   if r.map then
     local z, zm, active, byId = {}, {}, {}, {}
@@ -786,15 +818,33 @@ function SendStatus(r)
     -- rooms queued or being cleaned in the current clean
     local st = r.status
     if type(st.zoneStatus) == "table" then
-      for _, zs in ipairs(st.zoneStatus) do
+      for i, zs in ipairs(st.zoneStatus) do
         if type(zs) == "table" and (zs.cleanStatus == "CLEAN_PENDING" or zs.cleanStatus == "CLEAN_IN_PROGRESS") then
-          active[#active + 1] = byId[tostring(zs.zoneId)]
+          local zid = zs.zoneId ~= nil and tostring(zs.zoneId) or (r.map.zones[i] and r.map.zones[i].id)
+          active[#active + 1] = zid and byId[zid] or nil
         end
       end
     elseif type(st.cleaningProgramme) == "table" and type(st.cleaningProgramme.unorderedZones) == "table" then
       for _, zid in ipairs(st.cleaningProgramme.unorderedZones) do active[#active + 1] = byId[tostring(zid)] end
     end
     p.ZONES_ACTIVE = table.concat(active, "|")
+    -- room icon type, dust prediction (mg) and this clean's per-room status
+    local ic, du, cs, zsById = {}, {}, {}, {}
+    if type(st.zoneStatus) == "table" then
+      for i, zs in ipairs(st.zoneStatus) do
+        if type(zs) == "table" and zs.cleanStatus then
+          local zid = zs.zoneId ~= nil and tostring(zs.zoneId) or (r.map.zones[i] and r.map.zones[i].id)
+          if zid then zsById[zid] = tostring(zs.cleanStatus) end
+        end
+      end
+    end
+    for _, zz in ipairs(r.map.zones) do
+      if zz.icon and zz.icon ~= "" then ic[#ic + 1] = zz.name .. "=" .. zz.icon end
+      local mg = r.dust and r.dust[zz.id]
+      if mg then du[#du + 1] = zz.name .. "=" .. string.format("%.1f", mg) end
+      if zsById[zz.id] then cs[#cs + 1] = zz.name .. "=" .. zsById[zz.id] end
+    end
+    p.ZONE_ICONS, p.ZONE_DUST, p.ZONE_CLEAN = table.concat(ic, "|"), table.concat(du, "|"), table.concat(cs, "|")
     -- room the robot is in now (reported while it moves around the map)
     local here = st.zoneId or st.newZoneId
     if here ~= nil then p.CURRENT_ZONE = byId[tostring(here)] or "" end
@@ -1204,7 +1254,10 @@ function CloudGet(args, ctx)
   end
   path = path:gsub("{serial}", r.serial):gsub("{map}", (r.map and r.map.id) or "")
   Api("GET", path, nil, function(ok, code, j, body)
-    local text = "GET " .. Hide(path, r.serial) .. " -> HTTP " .. tostring(code) .. "\n" .. Hide(tostring(body or ""), r.serial)
+    local b = tostring(body or ""):gsub('"data":"([A-Za-z0-9+/=]+)"', function(d)
+      return #d > 200 and ('"data":"(' .. #d .. ' characters of base64)"') or nil
+    end)
+    local text = "GET " .. Hide(path, r.serial) .. " -> HTTP " .. tostring(code) .. "\n" .. Hide(b, r.serial)
     if #text > 20000 then text = text:sub(1, 20000) .. "\n... (cut at 20000 characters)" end
     HubReporter.ActionResult(ctx, text, ok)
   end)

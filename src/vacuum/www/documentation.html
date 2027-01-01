@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vac Setup</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
 <p>Controls one Dyson robot vacuum (360 Eye, 360 Heurist or 360 Vis Nav) through the <b>My Dyson Agent</b>. Gives you a Navigator button with live state icons, keypad buttons with LEDs, programming commands, events and variables.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
@@ -116,6 +116,10 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Went Offline</b></td><td>The robot drops off the Dyson cloud.</td></tr>
 <tr><td class="n"><b>Came Online</b></td><td>The robot connects to the Dyson cloud.</td></tr>
 <tr><td class="n"><b>Command Failed</b></td><td>A command could not be sent or the robot refused it. Last Error says why.</td></tr>
+<tr><td class="n"><b>Room Cleaning Started</b></td><td>The robot starts cleaning a room. ROOM_EVENT_NAME holds the room.</td></tr>
+<tr><td class="n"><b>Room Cleaning Finished</b></td><td>The robot finishes a room (not when the clean is stopped). ROOM_EVENT_NAME holds the room; its last cleaned time on the My Dyson page is updated.</td></tr>
+<tr><td class="n"><b>Room Dust Level Changed</b></td><td>Dyson's dust prediction for a room moves to another level. ROOM_EVENT_NAME and ROOM_EVENT_DUST_LEVEL hold the room and the new level.</td></tr>
+<tr><td class="n"><b>Room Needs Cleaning</b></td><td>A room's dust prediction reaches Moderate high or High. ROOM_EVENT_NAME holds the room.</td></tr>
 </table>
 <h3>Variables</h3>
 <table><tr><th>Variable</th><th>What it holds</th></tr>
@@ -129,6 +133,8 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>HAS_FAULT</b></td><td>True while the robot has a fault.</td></tr>
 <tr><td class="n"><b>POWER_MODE</b></td><td>Suction mode in use.</td></tr>
 <tr><td class="n"><b>PANEL_STATE</b></td><td>Page state (JSON) for the My Dyson page. Not meant for programming.</td></tr>
+<tr><td class="n"><b>ROOM_EVENT_NAME</b></td><td>Room of the last room event.</td></tr>
+<tr><td class="n"><b>ROOM_EVENT_DUST_LEVEL</b></td><td>Dust level of that room at the event (Low, Moderate, Moderate high, High).</td></tr>
 </table>
 
 <h2 id="connections">Connections</h2>
@@ -160,6 +166,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.2</td><td>Room tiles on the My Dyson page show a room-type icon, Dyson&rsquo;s dust prediction (a coloured ring and Moderate / Moderate high / High dust) and when the room was last cleaned, in a one-column list. New events Room Cleaning Started, Room Cleaning Finished, Room Dust Level Changed and Room Needs Cleaning, variables ROOM_EVENT_NAME, ROOM_EVENT_DUST_LEVEL and one ROOM_DUST_&lt;room&gt; per room. Needs My Dyson Agent 2027.01.01.3. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>The 360 Vis Nav drawing is turned roller-up, as the MyDyson app shows it, on the My Dyson page and both tiles. Use Update Driver.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.1</td><td>New Robot Picture property: Match Model (default) shows a drawing of the robot model on the My Dyson page and both tiles, in every state; Generic keeps the round robot. Drawn so far: 360 Vis Nav; other models use the generic robot. Generic tile icons redrawn in the same line style. Use Update Driver.</td></tr>

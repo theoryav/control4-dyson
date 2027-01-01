@@ -2,6 +2,26 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Room tiles: room icons, Dyson dust predictions, last cleaned; room and dust events and variables.",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.4/my_dyson_agent.c4z",
+          "sha256": "74f0dfba058703e63ff55f0805cc513c0de27b03ffe297113f2410f922b48694"
+        },
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.4/dyson_robot_vacuum.c4z",
+          "sha256": "e36b818e96b02543bcab527b019ab04f0c4598778441b5a78b3730b0f45d56be"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.3",
       "status": "beta",
       "critical": false,

@@ -256,6 +256,36 @@ do
   check(lastIcon(5002) == "docked" and lastIcon(5001) == "docked", "Generic picture uses the generic icons (" .. tostring(lastIcon(5002)) .. ")")
   check((vac._vars.PANEL_STATE or ""):find('"art":""', 1, true) ~= nil, "page told to draw the generic robot")
   vac.Properties["Robot Picture"] = "Match Model"; vac.OnPropertyChanged("Robot Picture")
+  -- dust predictions, room icons, room progress and last cleaned
+  r.map.zones[1].icon = "bathroom"
+  r.dust = { ["1"] = 337.2, ["2"] = 5 }
+  agent.SendStatus(r); advance(100)
+  vac.PushPanels()
+  local ps = vac._vars.PANEL_STATE or ""
+  check(ps:find('"icon":"bathroom"', 1, true) and ps:find('"dust":"Moderate high"', 1, true) and ps:find('"mg":337.2', 1, true), "room icon and dust reach the page")
+  check(vac._vars.ROOM_DUST_ROOM_A == "Moderate high", "per-room dust variable (" .. tostring(vac._vars.ROOM_DUST_ROOM_A) .. ")")
+  local fired = {}
+  local oldFire = vac.C4.FireEvent
+  vac.C4.FireEvent = function(_, n) fired[#fired + 1] = n end
+  r.dust = { ["1"] = 600, ["2"] = 5 }
+  agent.SendStatus(r); advance(100)
+  check(table.concat(fired, ","):find("Room Dust Level Changed", 1, true) and vac._vars.ROOM_EVENT_DUST_LEVEL == "High", "dust change fires an event")
+  fired = {}
+  r.status.state = "FULL_CLEAN_RUNNING"; r.status.zoneStatus = { { cleanStatus = "CLEAN_IN_PROGRESS" }, { cleanStatus = "CLEAN_NOT_REQUESTED" } }
+  agent.SendStatus(r); advance(100)
+  check(table.concat(fired, ","):find("Room Cleaning Started", 1, true) and vac._vars.ROOM_EVENT_NAME == "Room A", "room start event (" .. table.concat(fired, ",") .. ")")
+  fired = {}
+  r.status.zoneStatus = nil   -- drops out on a state change mid-clean: not an end
+  agent.SendStatus(r); advance(100)
+  check(not table.concat(fired, ","):find("Room Cleaning Finished", 1, true), "no finish while the room list drops out mid-clean")
+  r.status.state = "FULL_CLEAN_FINISHED"
+  agent.SendStatus(r); advance(100)
+  local hasFin = false; for _, n in ipairs(fired) do if n == "Room Cleaning Finished" then hasFin = true end end
+  check(hasFin and vac.S.lastCleaned["Room A"] ~= nil, "room finish event and last cleaned saved")
+  vac.PushPanels()
+  check((vac._vars.PANEL_STATE or ""):find('"last":%d+') ~= nil, "last cleaned reaches the page")
+  vac.C4.FireEvent = oldFire
+  r.status.state = "INACTIVE_CHARGED"; agent.SendStatus(r); advance(100)
   -- every icon the driver can send is declared in driver.xml and present as a file
   local xml = io.open(ROOT .. "/vacuum/driver.xml"):read("*a")
   local missing = {}
