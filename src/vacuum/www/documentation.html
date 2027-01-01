@@ -10,9 +10,9 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vac Setup</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.8</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.11</p>
 <p>Controls one Dyson robot vacuum (360 Eye, 360 Heurist or 360 Vis Nav) through the <b>My Dyson Agent</b>. Gives you a Navigator button with live state icons, keypad buttons with LEDs, programming commands, events and variables.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol>
@@ -140,6 +140,27 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>ROOM_EVENT_DUST_LEVEL</b></td><td>Dust level of that room at the event (Low, Moderate, Moderate high, High).</td></tr>
 </table>
 
+<h2 id="ideas">Ideas and examples</h2>
+<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>
+<h3>An announcement when a room needs vacuuming</h3>
+<p>The cloud predicts how much dust each room has collected. Hearing that a room needs cleaning is more useful than a fixed schedule that cleans clean rooms.</p>
+<p><b>How:</b> Set <b>Dust Alert Level</b> and announce on <b>Room Needs Cleaning</b>, with <b>ROOM_EVENT_NAME</b> and <b>ROOM_EVENT_DUST_LEVEL</b> in the text. Each room also has a <b>ROOM_DUST_<room></b> variable.</p>
+<h3>Clean while nobody is home</h3>
+<p>A robot vacuum is noisy and gets in the way. Cleaning when the house is empty avoids both.</p>
+<p><b>How:</b> In a leaving or Away scene, run <b>Clean All Rooms</b> (mode from <b>Clean All Rooms Mode</b>), or <b>Clean Room</b> for only the rooms that need it. On arriving, run <b>Return to Dock</b>.</p>
+<h3>Pause the robot for a call or a movie</h3>
+<p>The noise matters most when people are trying to listen.</p>
+<p><b>How:</b> Run <b>Pause</b> when a call or movie starts and <b>Resume</b> when it ends. <b>IS_CLEANING</b> tells the programming whether it was cleaning.</p>
+<h3>Hear when the bin is full or the robot is stuck</h3>
+<p>A robot that stops half way through is easy to miss until the floor is still dirty.</p>
+<p><b>How:</b> Send a push notification on <b>Bin Full</b>, <b>Fault</b> and <b>Battery Low</b>. <b>HAS_FAULT</b> and <b>STATE_TEXT</b> can go in the message.</p>
+<h3>Start and stop from a keypad</h3>
+<p>A keypad button is quicker than finding the app.</p>
+<p><b>How:</b> Bind a button to the <b>Clean / Pause Button</b>, <b>Clean / Dock Button</b> or <b>Clean All Rooms Button</b> connection. <b>Flash LED On Fault</b> makes the LED show a problem.</p>
+<h3>Know which room is being cleaned</h3>
+<p>Useful for turning on lights in that room or keeping a log of cleaning.</p>
+<p><b>How:</b> Use <b>Room Cleaning Started</b> and <b>Room Cleaning Finished</b> with <b>ROOM_EVENT_NAME</b>.</p>
+
 <h2 id="connections">Connections</h2>
 <table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
 <tr><td class="n">5001</td><td><b>UIBUTTON</b></td><td>Proxy (UIBUTTON)</td><td>The robot's own tile on Navigators.</td></tr>
@@ -169,6 +190,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.11</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.8</td><td>Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). The Documentation tab now says when the Room rows are shown. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.7</td><td>Last cleaned on the room tiles also comes from Dyson&rsquo;s cleaning history, so it shows cleans started from the MyDyson app and cleans from before the driver was installed. Needs My Dyson Agent 2027.01.01.4. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.6</td><td>My Dyson page: when the account has more than one robot, tap the robot name to switch this driver to another one (same as the Dyson Robot property). The robot&rsquo;s light on the page shows the state symbol (play, pause, home, charging, returning, fault, offline) like the tile icons. Use Update Driver.</td></tr>

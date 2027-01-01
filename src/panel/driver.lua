@@ -10,7 +10,7 @@
   vacuum driver, which relays to My Dyson Agent.
 ]]
 
-DRIVER_VERSION = "2027.01.01.1"
+DRIVER_VERSION = "2027.01.01.11"
 
 require("hub_reporter")
 require("theory_updater")

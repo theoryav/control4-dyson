@@ -41,6 +41,7 @@ technical: |
   <li>The vacuum driver pushes a JSON state to the panel on every change (PANEL_HELLO / PANEL_STATE / PANEL_CMD).</li>
   </ul>
 history:
+- '2027.01.01.11: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). Dyson Vac Setup now includes this page, so new systems do not need this driver.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.30.10: The page shows a loading animation until the first state arrives (no Offline or --% while loading) and asks for the state again sooner if the first answer is missed. Use Update Driver.'
@@ -53,3 +54,10 @@ history:
 - '2026.12.30.1: Date-based version numbers. Checks GitHub for updates (Current Version, Server Version, Available Versions, Automatic Updates). Reports to the Driver Hub agent if one is installed. Driver Version property replaced by Current Version. Use Update Driver.'
 - '1.0.1: Finds vacuums through My Dyson Agent as well as by file name; Vacuum Device ID and Vacuums Found properties.'
 - '1.0.0: First release.'
+ideas:
+- title: Put the robot's page where people look for it
+  why: The page shows the robot, its rooms and their dust at a glance, with start and dock buttons.
+  how: Add the driver to the room people use most and choose the robot in <b>Dyson Robot</b>. <b>PANEL_STATE</b> holds the state the page shows.
+- title: Check the page without opening the app
+  why: Seeing that the robot is docked and charged before leaving the house saves a trip back.
+  how: Open the page on a touchscreen or the Control4 app before leaving.

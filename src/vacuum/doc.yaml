@@ -12,9 +12,6 @@ sections:
   html: |
     <p>The driver's own tile shows the robot's state. It also adds a second tile, <b>My Dyson</b>, that opens a page with the robot&rsquo;s status, Start / Pause / Dock, cleaning modes and room selection. It uses the same robot as this driver, so there is nothing else to set up. When the driver is added it makes this tile Visible under Comfort in its own room, once; after that it stays as set in the room&rsquo;s Navigator settings. Refresh Navigators to see it. The separate Dyson Vacuum Panel driver is no longer needed.</p>
     <p>The icon shows Docked, Cleaning, Paused, Idle (off dock), Fault or Offline, with battery level in the description. Tapping it follows <b>Navigator Tap Action</b>: Clean / Pause (start, pause or resume), Clean / Dock (start, or send home if a clean is running), or None.</p>
-shown_when:
-  'Room #': a room with that number is on the robot's map
-  'Room # Cleaning Mode': a room with that number is on the robot's map
 properties:
   Dyson Robot: Robot on the MyDyson account that this driver controls.
   Status: Connection state, or the last error.
@@ -116,6 +113,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.11: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.8: Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). The Documentation tab now says when the Room rows are shown. Use Update Driver.'
 - '2027.01.01.7: Last cleaned on the room tiles also comes from Dyson&rsquo;s cleaning history, so it shows cleans started from the MyDyson app and cleans from before the driver was installed. Needs My Dyson Agent 2027.01.01.4. Use Update Driver.'
 - '2027.01.01.6: My Dyson page: when the account has more than one robot, tap the robot name to switch this driver to another one (same as the Dyson Robot property). The robot&rsquo;s light on the page shows the state symbol (play, pause, home, charging, returning, fault, offline) like the tile icons. Use Update Driver.'
@@ -144,3 +142,25 @@ history:
 - '1.1.0: Rooms: keypad link per room plus Clean All Rooms, per-room cleaning modes, Clean Room / Clean Rooms / Clean All Rooms commands with a mode. Zone commands renamed to Room. Delete and re-add the driver (new connection 399).'
 - '1.0.1: Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).'
 - '1.0.0: First release.'
+shown_when:
+  'Room #': a room with that number is on the robot's map
+  'Room # Cleaning Mode': a room with that number is on the robot's map
+ideas:
+- title: An announcement when a room needs vacuuming
+  why: The cloud predicts how much dust each room has collected. Hearing that a room needs cleaning is more useful than a fixed schedule that cleans clean rooms.
+  how: Set <b>Dust Alert Level</b> and announce on <b>Room Needs Cleaning</b>, with <b>ROOM_EVENT_NAME</b> and <b>ROOM_EVENT_DUST_LEVEL</b> in the text. Each room also has a <b>ROOM_DUST_<room></b> variable.
+- title: Clean while nobody is home
+  why: A robot vacuum is noisy and gets in the way. Cleaning when the house is empty avoids both.
+  how: In a leaving or Away scene, run <b>Clean All Rooms</b> (mode from <b>Clean All Rooms Mode</b>), or <b>Clean Room</b> for only the rooms that need it. On arriving, run <b>Return to Dock</b>.
+- title: Pause the robot for a call or a movie
+  why: The noise matters most when people are trying to listen.
+  how: Run <b>Pause</b> when a call or movie starts and <b>Resume</b> when it ends. <b>IS_CLEANING</b> tells the programming whether it was cleaning.
+- title: Hear when the bin is full or the robot is stuck
+  why: A robot that stops half way through is easy to miss until the floor is still dirty.
+  how: Send a push notification on <b>Bin Full</b>, <b>Fault</b> and <b>Battery Low</b>. <b>HAS_FAULT</b> and <b>STATE_TEXT</b> can go in the message.
+- title: Start and stop from a keypad
+  why: A keypad button is quicker than finding the app.
+  how: Bind a button to the <b>Clean / Pause Button</b>, <b>Clean / Dock Button</b> or <b>Clean All Rooms Button</b> connection. <b>Flash LED On Fault</b> makes the LED show a problem.
+- title: Know which room is being cleaned
+  why: Useful for turning on lights in that room or keeping a log of cleaning.
+  how: Use <b>Room Cleaning Started</b> and <b>Room Cleaning Finished</b> with <b>ROOM_EVENT_NAME</b>.

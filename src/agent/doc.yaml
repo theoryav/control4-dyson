@@ -44,6 +44,7 @@ technical: |
 
   </ul>
 history:
+- '2027.01.01.11: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.5: Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). Use Update Driver.'
 - '2027.01.01.4: Reads when each room was last cleaned from Dyson&rsquo;s cleaning history (at start-up and after each clean) and sends it to Dyson Vac Setup. Use Update Driver.'
 - '2027.01.01.3: Reads Dyson&rsquo;s dust prediction for each room (after each clean and hourly) and sends it, with each room&rsquo;s icon type and cleaning progress, to Dyson Vac Setup. Cloud Lookup shortens embedded map pictures. Use Update Driver.'
@@ -61,3 +62,7 @@ history:
 - '1.1.0: Room cleaning with per-room cleaning modes; reports which rooms are being cleaned. Use Update Driver.'
 - '1.0.1: Agent renamed to My Dyson Agent (file my_dyson_agent.c4z).'
 - '1.0.0: First release.'
+ideas:
+- title: Know when the account needs a new verification code
+  why: When the cloud stops accepting the saved sign-in, the robots stop updating until someone enters a new emailed code.
+  how: Send a push notification on <b>Authorization Required</b>, then enter the emailed code in <b>Verification Code</b>. <b>SIGNED_IN</b> can be checked in conditionals.
