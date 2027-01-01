@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "My Dyson page: cleaning mode buttons aligned.",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.5/dyson_robot_vacuum.c4z",
+          "sha256": "9b3b1ccfb4de35e18185aa1774576888f02bc587a1e46c8c240a83162a84f9e5"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.4",
       "status": "beta",
       "critical": false,

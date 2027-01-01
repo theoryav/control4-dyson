@@ -67,7 +67,10 @@
   .seg button.on { background: var(--card2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .seg button:disabled { opacity: .35; }
   .label { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 2px 2px -4px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* cleaning modes: the default choice on its own row, then the modes in equal columns */
+  .chips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+  .chips .chip { text-align: center; padding: 11px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips .chip:first-child { grid-column: 1 / -1; }
   .chip { padding: 10px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
@@ -336,6 +339,7 @@
     html += '<button class="chip' + (cur === "" ? " on" : "") + '" data-mode="">' + first + "</button>";
     (S.modes || []).forEach(function (m) { html += '<button class="chip' + (cur === m ? " on" : "") + '" data-mode="' + esc(m) + '">' + esc(m) + "</button>"; });
     $("modes").innerHTML = html;
+    $("modes").style.setProperty("--n", Math.max(1, Math.min(4, (S.modes || []).length)));
     $("modeLabel").textContent = tab === "home" ? "Cleaning mode" : "Cleaning mode for selected rooms";
     document.querySelector(".controls").className = "controls" + (S.session ? " locked" : "");
 
