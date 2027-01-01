@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2027.01.01.1"
+DRIVER_VERSION = "2027.01.01.2"
 
 require("hub_reporter")
 require("theory_updater")
@@ -1186,6 +1186,31 @@ function MapReport()
   return #t > 0 and table.concat(t, "\n") or "No robots loaded"
 end
 
+-- read-only cloud lookups for the Driver Hub (GET only, first Vis Nav robot)
+local CLOUD_PATHS = {
+  ["recommended-cleans"] = "/v1/app/{serial}/recommended-cleans",
+  ["clean-maps"] = "/v1/{serial}/clean-maps",
+  ["persistent-map"] = "/v1/app/{serial}/persistent-maps/{map}",
+}
+function CloudGet(args, ctx)
+  local r
+  for _, sn in ipairs(S.order) do local x = S.robots[sn]; if x and x.type == "277" and not r then r = x end end
+  if not r then return "No Vis Nav robot loaded", false end
+  if not S.token then return "Not signed in", false end
+  local name = tostring(type(args) == "table" and args.path or "recommended-cleans")
+  local path = CLOUD_PATHS[name] or name
+  if path:sub(1, 4) ~= "/v1/" or path:find("%.%.") or path:find("[%s?#]") then
+    return "Path must be one of " .. "recommended-cleans, clean-maps, persistent-map, or a /v1/ path with {serial} and {map}", false
+  end
+  path = path:gsub("{serial}", r.serial):gsub("{map}", (r.map and r.map.id) or "")
+  Api("GET", path, nil, function(ok, code, j, body)
+    local text = "GET " .. Hide(path, r.serial) .. " -> HTTP " .. tostring(code) .. "\n" .. Hide(tostring(body or ""), r.serial)
+    if #text > 20000 then text = text:sub(1, 20000) .. "\n... (cut at 20000 characters)" end
+    HubReporter.ActionResult(ctx, text, ok)
+  end)
+  return nil
+end
+
 function HubSetup()
   HubReporter.Setup({
     name = "My Dyson Agent",
@@ -1197,6 +1222,9 @@ function HubSetup()
       { id = "robot_state", label = "Robot State", readonly = true,
         description = "Latest raw status fields each robot sent over MQTT (serials shortened)",
         run = function() return RobotStateReport() end },
+      { id = "cloud_get", label = "Cloud Lookup", readonly = true,
+        description = "Read-only GET from the Dyson cloud for the Vis Nav: args {path = recommended-cleans | clean-maps | persistent-map | /v1/... with {serial} and {map}}. Serials hidden.",
+        run = function(args, ctx) return CloudGet(args, ctx) end },
       { id = "map_report", label = "Map Report", readonly = true,
         description = "Raw saved-map and room data from the Dyson cloud (serials hidden), also reloads it",
         run = function()

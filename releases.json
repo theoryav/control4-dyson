@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Agent: read-only Cloud Lookup for the Driver Hub (recommended cleans, clean history, saved map).",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.3/my_dyson_agent.c4z",
+          "sha256": "c00df926a0e710a603f6bdb2b5de130ff4e6b9860f7f6bfb4b3c90754e46cf3a"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.2",
       "status": "beta",
       "critical": false,
