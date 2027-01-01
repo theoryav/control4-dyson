@@ -104,6 +104,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.1: The 360 Vis Nav drawing is turned roller-up, as the MyDyson app shows it, on the My Dyson page and both tiles. Use Update Driver.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: New Robot Picture property: Match Model (default) shows a drawing of the robot model on the My Dyson page and both tiles, in every state; Generic keeps the round robot. Drawn so far: 360 Vis Nav; other models use the generic robot. Generic tile icons redrawn in the same line style. Use Update Driver.'
 - '2026.12.30.17: The My Dyson tile now shows the robot&rsquo;s state like the Dyson Vac Setup tile: docked, charging, cleaning, returning to dock, paused, idle, needs attention and offline (charging and returning icons are new on both tiles). Use Update Driver.'
