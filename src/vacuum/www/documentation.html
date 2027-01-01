@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Dyson Vac Setup</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.4</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.5</p>
 <p>Controls one Dyson robot vacuum (360 Eye, 360 Heurist or 360 Vis Nav) through the <b>My Dyson Agent</b>. Gives you a Navigator button with live state icons, keypad buttons with LEDs, programming commands, events and variables.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">Navigator tiles</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
@@ -169,6 +169,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.5</td><td>My Dyson page: the Vis Nav brush bar spins (a moving spiral) while the robot cleans. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.4</td><td>New Dust Alert Level property (Moderate, Moderate high, High) for the Room Needs Cleaning event. New Bin Full event and BIN_FULL variable; the My Dyson page says Bin full. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.3</td><td>My Dyson page: cleaning mode buttons lined up, the default choice on its own row and the modes in equal columns. Use Update Driver.</td></tr>
 <tr><td class="n">2027.01.01.2</td><td>Room tiles on the My Dyson page show a room-type icon, Dyson&rsquo;s dust prediction (a coloured ring and Moderate / Moderate high / High dust) and when the room was last cleaned, in a one-column list. New events Room Cleaning Started, Room Cleaning Finished, Room Dust Level Changed and Room Needs Cleaning, variables ROOM_EVENT_NAME, ROOM_EVENT_DUST_LEVEL and one ROOM_DUST_&lt;room&gt; per room. Needs My Dyson Agent 2027.01.01.3. Use Update Driver.</td></tr>
