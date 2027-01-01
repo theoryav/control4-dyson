@@ -2,6 +2,31 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.10",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Stable Days hidden while Automatic Updates is Off (updater 1.3.0).",
+      "files": {
+        "dyson_robot_vacuum.c4z": {
+          "version": "2027.01.01.8",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.10/dyson_robot_vacuum.c4z",
+          "sha256": "8e05a7850db1582cdef8c47fb25d48fc9f04ed97109c9c06aff834f4f4030196"
+        },
+        "dyson_vacuum_panel.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.10/dyson_vacuum_panel.c4z",
+          "sha256": "3a5e66edea865cf54d664048f46df04f1a8a54704cf0a0efcaae851d2eb284a4"
+        },
+        "my_dyson_agent.c4z": {
+          "version": "2027.01.01.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.10/my_dyson_agent.c4z",
+          "sha256": "39c122386ce2b095d054676be4d6d008af40f1ffd01bb726edff0fc0cd10f7c1"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.9",
       "status": "beta",
       "critical": false,

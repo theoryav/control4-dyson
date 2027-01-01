@@ -12,6 +12,9 @@ sections:
   html: |
     <p>The driver's own tile shows the robot's state. It also adds a second tile, <b>My Dyson</b>, that opens a page with the robot&rsquo;s status, Start / Pause / Dock, cleaning modes and room selection. It uses the same robot as this driver, so there is nothing else to set up. When the driver is added it makes this tile Visible under Comfort in its own room, once; after that it stays as set in the room&rsquo;s Navigator settings. Refresh Navigators to see it. The separate Dyson Vacuum Panel driver is no longer needed.</p>
     <p>The icon shows Docked, Cleaning, Paused, Idle (off dock), Fault or Offline, with battery level in the description. Tapping it follows <b>Navigator Tap Action</b>: Clean / Pause (start, pause or resume), Clean / Dock (start, or send home if a clean is running), or None.</p>
+shown_when:
+  'Room #': a room with that number is on the robot's map
+  'Room # Cleaning Mode': a room with that number is on the robot's map
 properties:
   Dyson Robot: Robot on the MyDyson account that this driver controls.
   Status: Connection state, or the last error.
@@ -113,6 +116,7 @@ troubleshooting: |
   <li>Something else: set Debug Mode On on both drivers and send the Lua output and the Last Commands Received text.</li>
   </ul>
 history:
+- '2027.01.01.8: Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). The Documentation tab now says when the Room rows are shown. Use Update Driver.'
 - '2027.01.01.7: Last cleaned on the room tiles also comes from Dyson&rsquo;s cleaning history, so it shows cleans started from the MyDyson app and cleans from before the driver was installed. Needs My Dyson Agent 2027.01.01.4. Use Update Driver.'
 - '2027.01.01.6: My Dyson page: when the account has more than one robot, tap the robot name to switch this driver to another one (same as the Dyson Robot property). The robot&rsquo;s light on the page shows the state symbol (play, pause, home, charging, returning, fault, offline) like the tile icons. Use Update Driver.'
 - '2027.01.01.5: My Dyson page: the Vis Nav brush bar spins (a moving spiral) while the robot cleans. Use Update Driver.'

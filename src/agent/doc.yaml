@@ -44,6 +44,7 @@ technical: |
 
   </ul>
 history:
+- '2027.01.01.5: Stable Days is hidden while Automatic Updates is Off (updater 1.3.0). Use Update Driver.'
 - '2027.01.01.4: Reads when each room was last cleaned from Dyson&rsquo;s cleaning history (at start-up and after each clean) and sends it to Dyson Vac Setup. Use Update Driver.'
 - '2027.01.01.3: Reads Dyson&rsquo;s dust prediction for each room (after each clean and hourly) and sends it, with each room&rsquo;s icon type and cleaning progress, to Dyson Vac Setup. Cloud Lookup shortens embedded map pictures. Use Update Driver.'
 - '2027.01.01.2: New read-only Driver Hub action, Cloud Lookup: reads recommended cleans, clean history or the saved map from the Dyson cloud (GET only, serials hidden). Use Update Driver.'
