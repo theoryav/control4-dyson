@@ -2,6 +2,21 @@
   "family": "dyson",
   "releases": [
     {
+      "version": "2027.01.01.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Agent: read-only Map Report for the Driver Hub (raw saved-map and room data).",
+      "files": {
+        "my_dyson_agent.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-dyson/main/c4z/2027.01.01.2/my_dyson_agent.c4z",
+          "sha256": "d7aab26701a3e98939f1d3bb2157838d2af3e6d56fd21f4072f609281e60dff3"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.1",
       "status": "beta",
       "critical": false,

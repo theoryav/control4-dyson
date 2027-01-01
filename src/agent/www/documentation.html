@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>My Dyson Agent</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
 <p>Signs in to your MyDyson account and keeps a cloud connection to each Dyson robot vacuum on it. Add one <b>Dyson Robot Vacuum</b> driver per robot; they find this agent automatically.</p>
 <p>Supported robots: Dyson 360 Eye, 360 Heurist and 360 Vis Nav. Newer models (Spot+Scrub Ai, Nurovi) use a different message format and are not supported yet. Dyson's API is unofficial and a firmware or cloud change can break it.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
@@ -82,7 +82,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <p>The driver checks <a href="https://github.com/theoryav/control4-dyson">github.com/theoryav/control4-dyson</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
 
 <h2 id="hub">Driver Hub</h2>
-<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Status Report, Robot State.</p>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Status Report, Robot State, Map Report.</p>
 
 <h2 id="technical">Technical reference</h2>
 <ul>
@@ -95,6 +95,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.1</td><td>New read-only Driver Hub report, Map Report: the saved map and room data as the Dyson cloud sends it (serials hidden). Use Update Driver.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.30.5</td><td>Sends the robot's cleaning time to the vacuum driver for the My Dyson page timer. Use Update Driver.</td></tr>
 <tr><td class="n">2026.12.30.4</td><td>Sends the room the robot is in now, so the My Dyson page can show it during a clean. Use Update Driver.</td></tr>

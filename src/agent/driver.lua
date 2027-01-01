@@ -10,7 +10,7 @@
   Robot vacuum drivers ("Dyson Robot Vacuum") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.31.2"
+DRIVER_VERSION = "2027.01.01.1"
 
 require("hub_reporter")
 require("theory_updater")
@@ -326,6 +326,7 @@ function LoadZones(r)
   Api("GET", "/v1/app/" .. r.serial .. "/persistent-map-metadata", nil, function(ok, code, j)
     if code == 401 then TokenRejected(); return end
     if not ok or type(j) ~= "table" then return end
+    r.mapRaw = j
     local best
     for _, m in ipairs(j) do
       if type(m) == "table" and m.id then
@@ -1168,6 +1169,23 @@ function RobotStateReport()
   return #t > 0 and table.concat(t, "\n") or "No robots loaded"
 end
 
+-- raw saved-map data from the cloud, for finding fields the driver doesn't use yet
+function MapReport()
+  local t = {}
+  for _, sn in ipairs(S.order) do
+    local r = S.robots[sn]
+    if r then
+      t[#t + 1] = "[" .. Clean(r.name) .. " " .. Mask(sn) .. "]"
+      if r.mapRaw == nil then t[#t + 1] = "  no map data loaded"
+      else
+        local okj, js = pcall(JsonEncode, r.mapRaw)
+        t[#t + 1] = Hide(okj and tostring(js) or "unreadable", sn)
+      end
+    end
+  end
+  return #t > 0 and table.concat(t, "\n") or "No robots loaded"
+end
+
 function HubSetup()
   HubReporter.Setup({
     name = "My Dyson Agent",
@@ -1179,6 +1197,12 @@ function HubSetup()
       { id = "robot_state", label = "Robot State", readonly = true,
         description = "Latest raw status fields each robot sent over MQTT (serials shortened)",
         run = function() return RobotStateReport() end },
+      { id = "map_report", label = "Map Report", readonly = true,
+        description = "Raw saved-map and room data from the Dyson cloud (serials hidden), also reloads it",
+        run = function()
+          for _, r in pairs(S.robots) do if r.type == "277" then pcall(LoadZones, r) end end
+          return MapReport()
+        end },
     },
     state = function()
       local online = 0
