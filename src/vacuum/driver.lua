@@ -10,7 +10,7 @@
   and variables.
 ]]
 
-DRIVER_VERSION = "2027.01.01.11"
+DRIVER_VERSION = "2027.01.01.12"
 
 require("hub_reporter")
 require("theory_updater")
