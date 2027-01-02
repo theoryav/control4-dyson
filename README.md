@@ -6,11 +6,13 @@ These drivers connect Dyson robot vacuums to a Control4 system through the MyDys
 
 ## Drivers in this repo
 
-| Driver | File | Type | Version | What it does |
-|---|---|---|---|---|
-| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2027.01.01.11 | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
-| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2027.01.01.11 | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
-| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2027.01.01.11 | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
+| Driver | File | Type | Version | Status | What it does |
+|---|---|---|---|---|---|
+| My Dyson Agent | `my_dyson_agent.c4z` | Agent | 2027.01.01.11 | beta | Signs in to the MyDyson account (email code), lists the robots, keeps one secure cloud connection per robot and sends commands |
+| Dyson Vac Setup | `dyson_robot_vacuum.c4z` | UI Button (two tiles) | 2027.01.01.11 | beta | One per robot. Quick-tap tile (Dyson Vac Setup) and a panel tile (My Dyson) that opens a page with status, Start / Pause / Dock, modes and rooms; keypad links, room buttons, events, variables and programming commands |
+| Dyson Vacuum Panel | `dyson_vacuum_panel.c4z` | UI Button (web view) | 2027.01.01.11 | beta | Older separate panel. Not needed from Dyson Vac Setup 2026.12.30.7, which has the panel built in |
+
+Status is the release status the updater sees in `releases.json` (beta, release candidate or stable). `python3 tools/readme_status.py` checks this table against it, and `--fix` updates it.
 
 ## Features
 
