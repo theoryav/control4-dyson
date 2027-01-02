@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 -- Smoke test: loads My Dyson Agent, Dyson Robot Vacuum and Dyson Vacuum Panel in a
 -- simulated controller, links them, feeds a fake robot status, and checks the
 -- Driver Hub reports, the updater properties and Debug Mode's 10-minute limit.
